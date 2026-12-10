@@ -644,6 +644,10 @@
     'archives.html': ['directeur', 'prefet', 'secretaire'],
     'journal.html': ['directeur', 'prefet'],
     'messages.html': ['directeur', 'prefet', 'secretaire', 'professeur', 'titulaire', 'comptable', 'charge_presences', 'directeur_discipline'],
+    /* Ardoise Révision : l'enseignant importe un cours et prépare la banque
+       de questions ; la direction suit. Le menu n'affiche l'entrée que si le
+       serveur dit le module ouvert pour l'école (ui.js → injecterRevision). */
+    'revision.html': ['directeur', 'prefet', 'professeur', 'titulaire'],
     'parametres.html': ['directeur'],
     /* Choisir une offre, demander un agent, transmettre une référence de
        paiement : ces gestes engagent l'école. Ils appartiennent à celui qui

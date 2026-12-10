@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Ardoise — Révision</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="icone-192.png" />
+<meta name="theme-color" content="#111A19" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Ardoise" />
+<link rel="apple-touch-icon" sizes="180x180" href="icone-ios-180.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+  :root {
+    --ardoise: #1F2B24; --craie: #F6F2E7; --craie-2: #FBF9F3;
+    --ocre: #C98A3E; --ocre-dark: #A96F2E; --encre: #3C5A62;
+    --rouge: #B23A2E; --vert-ok: #4C7A5A;
+    --texte-sombre: #1F2B24; --texte-att: #6B7269; --bordure: #E4DFCF;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--police-corps); color: var(--texte-sombre); background: var(--craie); }
+  .mise-en-page { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+  @media (max-width: 780px) { .mise-en-page { grid-template-columns: 1fr; } }
+  .barre-laterale { background: var(--nav-fond); color: var(--nav-texte-fort); padding: 32px 22px; position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; justify-content: space-between; }
+  @media (max-width: 780px) { .barre-laterale { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; height: auto; z-index: 5; } }
+  .barre-laterale .marque { font-family: var(--police-titre); font-weight: 600; font-size: 1.5rem; margin: 0 0 40px 0; }
+  @media (max-width: 780px) { .barre-laterale .marque { margin: 0; } }
+  .nav-liste { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+  .nav-liste { visibility: hidden; }
+  @media (max-width: 780px) { .nav-liste { display: none; } }
+  .nav-item, .nav-item:visited { padding: 10px 12px; border-radius:  var(--r-petit); font-size: 0.92rem; color: var(--nav-texte); text-decoration: none; display: flex; justify-content: space-between; align-items: center; }
+  .nav-item.actif { background: var(--nav-actif-fond); color: var(--nav-texte-fort); font-weight: 600; }
+  .lettre-i { position: relative; display: inline-block; line-height: 1; }
+  .point-i-marque { position: absolute; width: 0.13em; height: 0.13em; border-radius: 50%; background: var(--ocre); left: 50%; top: 0.16em; transform: translateX(-50%); }
+  .nav-deconnexion { background: none; border: none; border-top: 1px solid var(--nav-separateur); color: var(--nav-texte); text-align: left; padding: 14px 12px 4px 12px; font-size: 0.86rem; font-family: var(--police-corps); cursor: pointer; }
+  .nav-deconnexion:hover { color: var(--nav-texte-fort); }
+  @media (max-width: 780px) { .nav-deconnexion { border-top: none; padding: 8px 12px; } }
+
+  .contenu { padding: 36px 44px 60px 44px; }
+  @media (max-width: 780px) { .contenu { padding: 24px 20px 48px 20px; } }
+  .entete-page h1 { font-family: var(--police-titre); font-weight: 600; font-size: 1.9rem; margin: 0 0 4px 0; }
+  .entete-page .sous-titre { color: var(--texte-att); font-size: 0.95rem; margin: 0 0 28px 0; }
+
+  .bouton { padding: 9px 15px; border-radius:  var(--r-bouton); font-family: var(--police-corps); font-size: 0.86rem; font-weight: 600; cursor: pointer; border: 1.5px solid transparent; text-decoration: none; display: inline-block; }
+  .bouton-principal { background: var(--ocre); color: var(--craie-2); }
+  .bouton-principal:hover { background: var(--ocre-dark); }
+  .bouton-secondaire { background: none; border-color: var(--bordure); color: var(--texte-sombre); }
+  .bouton-secondaire:hover { border-color: var(--ardoise); }
+
+  .etat-vide { color: var(--texte-att); text-align: center; padding: 60px 20px; background: var(--craie-2); border: 1px solid var(--bordure); border-radius:  var(--r-carte); }
+
+
+  .spinner {
+    display: inline-block; width: 14px; height: 14px; border: 2px solid var(--bordure);
+    border-top-color: var(--ocre); border-radius: 50%; animation: tourner 0.65s linear infinite;
+    vertical-align: middle; margin-right: 8px;
+  }
+  @keyframes tourner { to { transform: rotate(360deg); } }
+
+  /* ---------------------------------------------------------- Révision */
+  /* `hidden` doit l'emporter sur les display des boutons et des barres. */
+  .contenu [hidden], .voile-rev [hidden] { display: none !important; }
+  .ligne-entete > div:first-child { flex: 1 1 420px; }
+  .lien-citation { color: var(--encre); text-decoration: underline; text-underline-offset: 2px; }
+  .ligne-entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .compteur { font-family: var(--police-mono); font-size: 0.78rem; color: var(--encre); background: var(--craie-2); border: 1px solid var(--bordure); border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+  .compteur.plein { color: var(--rouge); border-color: var(--rouge); }
+  .bouton:disabled { opacity: 0.55; cursor: not-allowed; }
+  .bouton-petit { padding: 6px 11px; font-size: 0.8rem; }
+  .bouton-danger { background: none; border-color: var(--bordure); color: var(--rouge); }
+  .bouton-danger:hover { border-color: var(--rouge); }
+  .bouton-lien { background: none; border: none; color: var(--encre); padding: 0; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+  .carte { background: var(--craie-2); border: 1px solid var(--bordure); border-radius: var(--r-carte); padding: 20px 22px; margin-bottom: 20px; }
+  .carte h2 { font-family: var(--police-titre); font-weight: 600; font-size: 1.12rem; margin: 0 0 6px 0; }
+  .carte .aide { color: var(--texte-att); font-size: 0.86rem; margin: 0 0 16px 0; line-height: 1.5; }
+  .barre-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+
+  .champ { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .champ label { font-size: 0.8rem; font-weight: 600; color: var(--texte-att); }
+  .champ input[type=text], .champ input[type=number], .champ select, .champ textarea {
+    padding: 9px 11px; border: 1.5px solid var(--bordure); border-radius: var(--r-bouton); font-family: var(--police-corps); font-size: 0.9rem; background: var(--craie-2); color: var(--texte-sombre); }
+  .champ textarea { min-height: 80px; resize: vertical; line-height: 1.45; }
+  .grille-champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 16px; }
+  .depot { border: 2px dashed var(--bordure); border-radius: var(--r-carte); padding: 22px; text-align: center; color: var(--texte-att); font-size: 0.88rem; cursor: pointer; }
+  .depot.survol { border-color: var(--ocre); background: rgba(201,138,62,0.06); }
+  .depot strong { color: var(--texte-sombre); }
+
+  .etapes { list-style: none; margin: 14px 0 0 0; padding: 0; font-size: 0.88rem; }
+  .etapes li { display: flex; gap: 10px; align-items: center; padding: 6px 0; color: var(--texte-att); }
+  .etapes li .puce { width: 18px; text-align: center; flex-shrink: 0; }
+  .etapes li.en-cours { color: var(--texte-sombre); font-weight: 600; }
+  .etapes li.fait { color: var(--vert-ok); }
+  .etapes li.erreur { color: var(--rouge); }
+  .progression { height: 6px; background: var(--bordure); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+  .progression > div { height: 100%; width: 0; background: var(--ocre); transition: width 0.3s; }
+  .astuce { margin-top: 12px; font-size: 0.82rem; color: var(--encre); font-style: italic; min-height: 1.2em; }
+
+  .message { padding: 11px 14px; border-radius: var(--r-bouton); font-size: 0.88rem; margin: 12px 0; line-height: 1.45; }
+  .message.succes { background: rgba(76,122,90,0.1); color: var(--vert-ok); border: 1px solid rgba(76,122,90,0.3); }
+  .message.erreur { background: rgba(178,58,46,0.08); color: var(--rouge); border: 1px solid rgba(178,58,46,0.3); }
+  .message.info { background: rgba(60,90,98,0.08); color: var(--encre); border: 1px solid rgba(60,90,98,0.25); }
+
+  .liste-docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .doc { background: var(--craie-2); border: 1px solid var(--bordure); border-radius: var(--r-carte); padding: 18px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+  .doc:hover { border-color: var(--ocre); }
+  .doc .titre-doc { font-family: var(--police-titre); font-weight: 600; font-size: 1.05rem; margin-bottom: 4px; }
+  .doc .meta { color: var(--texte-att); font-size: 0.82rem; margin-bottom: 10px; }
+  .pastilles { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pastille { font-size: 0.72rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--craie); border: 1px solid var(--bordure); color: var(--texte-att); }
+  .pastille.ok { color: var(--vert-ok); border-color: rgba(76,122,90,0.4); }
+  .pastille.att { color: var(--ocre-dark); border-color: rgba(201,138,62,0.5); }
+  .pastille.ko { color: var(--rouge); border-color: rgba(178,58,46,0.4); }
+
+  .sujet { border-top: 1px solid var(--bordure); padding: 10px 0; display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; }
+  .sujet:first-child { border-top: none; }
+  .sujet .t { font-weight: 600; font-size: 0.92rem; }
+  .sujet .r { color: var(--texte-att); font-size: 0.83rem; margin-top: 2px; }
+  .sujet .notions { color: var(--texte-att); font-size: 0.8rem; margin-top: 4px; }
+  .sujet .actions-sujet { display: flex; gap: 6px; flex-shrink: 0; }
+
+  .onglets { display: flex; gap: 4px; border-bottom: 1px solid var(--bordure); margin-bottom: 14px; flex-wrap: wrap; }
+  .onglet { background: none; border: none; padding: 9px 14px; font: inherit; font-size: 0.88rem; color: var(--texte-att); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .onglet.actif { color: var(--texte-sombre); font-weight: 600; border-bottom-color: var(--ocre); }
+
+  .question { border: 1px solid var(--bordure); border-radius: var(--r-carte); padding: 16px 18px; margin-bottom: 12px; background: var(--craie); }
+  .question .entete-q { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .question .enonce { font-weight: 600; font-size: 0.95rem; margin-bottom: 10px; line-height: 1.45; }
+  .options { list-style: none; margin: 0 0 10px 0; padding: 0; }
+  .options li { padding: 7px 10px; border-radius: var(--r-bouton); font-size: 0.88rem; margin-bottom: 4px; border: 1px solid transparent; }
+  .options li.juste { background: rgba(76,122,90,0.09); border-color: rgba(76,122,90,0.3); }
+  .options li .marque-juste { color: var(--vert-ok); font-weight: 700; margin-right: 6px; }
+  .preuve { font-size: 0.8rem; color: var(--encre); margin-top: 4px; }
+  .preuve button { font-size: 0.8rem; }
+  .explication { font-size: 0.84rem; color: var(--texte-att); margin-bottom: 10px; line-height: 1.45; }
+  .actions-q { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .pages-grille { display: flex; flex-wrap: wrap; gap: 6px; }
+  .page-puce { min-width: 38px; padding: 5px 8px; border-radius: var(--r-bouton); font-family: var(--police-mono); font-size: 0.75rem; border: 1px solid var(--bordure); background: var(--craie); cursor: pointer; color: var(--texte-sombre); }
+  .page-puce.vide { color: var(--rouge); border-color: rgba(178,58,46,0.4); }
+  .page-puce.manquante { color: var(--texte-att); border-style: dashed; }
+
+  .voile-rev { position: fixed; inset: 0; background: rgba(17,26,25,0.55); display: none; align-items: flex-start; justify-content: center; z-index: 1000; overflow-y: auto; padding: 40px 16px; }
+  .voile-rev.ouvert { display: flex; }
+  .boite-rev { background: var(--craie-2); border-radius: var(--r-carte); padding: 24px; width: 100%; max-width: 720px; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+  .boite-rev h3 { font-family: var(--police-titre); font-weight: 600; font-size: 1.15rem; margin: 0 0 14px 0; }
+  .texte-page { white-space: pre-wrap; font-size: 0.88rem; line-height: 1.55; max-height: 55vh; overflow-y: auto; background: var(--craie); border: 1px solid var(--bordure); border-radius: var(--r-bouton); padding: 14px; }
+  .texte-page mark { background: rgba(201,138,62,0.35); color: inherit; padding: 0 1px; }
+  .option-edition { border: 1px solid var(--bordure); border-radius: var(--r-bouton); padding: 12px; margin-bottom: 10px; }
+  .option-edition .ligne { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .option-edition input[type=text] { flex: 1; min-width: 180px; }
+  .option-edition input[type=number] { width: 80px; }
+  .pied-boite { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 780px) {
+    .ligne-entete { flex-direction: column; }
+    .carte { padding: 16px; }
+    .sujet { flex-direction: column; }
+    .boite-rev { padding: 18px; }
+    .voile-rev { padding: 16px 8px; }
+  }
+</style>
+<script>
+  /* Applique le thème AVANT le premier affichage, pour éviter tout clignotement.
+     Aucune liste ici : elle divergerait à chaque nouveau thème. theme.js
+     valide la valeur juste après, et le serveur fait foi. */
+  (function(){var t;
+   try{t=localStorage.getItem('ardoise_theme')||sessionStorage.getItem('ardoise_theme');}catch(e){}
+   var th=(t&&/^[a-z][a-z0-9-]{1,19}$/.test(t))?t:'ardoise';
+   document.documentElement.setAttribute('data-theme', th);
+   var p,c;
+   try{p=localStorage.getItem('ardoise_nav_position');c=localStorage.getItem('ardoise_nav_compact');}catch(e){}
+   if(!c&&th==='studio')c='oui';
+   document.documentElement.setAttribute('data-nav-position',['gauche','droite','haut','bas'].indexOf(p)!==-1?p:'gauche');
+   document.documentElement.setAttribute('data-nav-compact',c==='oui'?'oui':'non');try{if(localStorage.getItem('ardoise_animations')==='non')document.documentElement.setAttribute('data-animations','non');}catch(e){}})();
+</script>
+<link rel="stylesheet" href="theme.css" />
+<link rel="stylesheet" href="ui.css" />
+
+  <!-- Session partagée : renouvellement du jeton et rejeu des requêtes
+       expirées. Doit rester AVANT les autres scripts. -->
+  <script src="session.js"></script>
+  <script src="evenements-types.js"></script>
+  <script src="remontee-erreurs.js"></script>
+  <script src="acces-presences.js"></script>
+<link rel="stylesheet" href="mobile.css" />
+</head>
+<body>
+
+<div class="mise-en-page">
+  <nav class="barre-laterale">
+    <div>
+      <div class="marque">Ardo<span class="lettre-i">ı<span class="point-i-marque"></span></span>se</div>
+      <ul class="nav-liste">
+        <li><a class="nav-item" href="dashboard-directeur.html">Tableau de bord</a></li>
+        <li><a class="nav-item" href="annee-scolaire.html">Année scolaire</a></li>
+        <li><a class="nav-item" href="espace-secretaire.html">Accueil Secrétariat</a></li>
+        <li><a class="nav-item" href="espace-professeur.html">Mes cours</a></li>
+        <li><a class="nav-item" href="espace-titulaire.html">Ma classe</a></li>
+        <li><a class="nav-item" href="cours-classe-titulaire.html">Cours de la classe</a></li>
+        <li><a class="nav-item actif" href="revision.html">Révision</a></li>
+        <li><a class="nav-item" href="eleves.html">Élèves</a></li>
+        <li><a class="nav-item" href="inscriptions.html">Inscriptions</a></li>
+        <li><a class="nav-item" href="orientation.html">Orientation</a></li>
+        <li><a class="nav-item" href="frais-scolaires.html">Frais scolaires</a></li>
+        <li><a class="nav-item" href="comptabilite.html">Comptabilité</a></li>
+        <li><a class="nav-item" href="utilisateurs.html">Utilisateurs</a></li>
+        <li><a class="nav-item" href="classes.html">Classes</a></li>
+        <li><a class="nav-item" href="cours.html">Cours</a></li>
+        <li><a class="nav-item" href="presences.html">Présences</a></li>
+        <li><a class="nav-item" href="emploi-du-temps.html">Emploi du temps</a></li>
+        <li><a class="nav-item" href="discipline.html">Discipline</a></li>
+        <li><a class="nav-item" href="site-public.html">Site public</a></li>
+        <li><a class="nav-item" href="notes.html">Notes</a></li>
+        <li><a class="nav-item" href="bulletins.html">Bulletins</a></li>
+        <li><a class="nav-item" href="bulletin-annuel.html">Bulletin annuel</a></li>
+        <li><a class="nav-item" href="repechage.html">Repêchage</a></li>
+        <li><a class="nav-item" href="generateur-modeles.html">Modèles de bulletins</a></li>
+        <li><a class="nav-item" href="calendrier.html">Calendrier</a></li>
+        <li><a class="nav-item" href="rapports.html">Rapports</a></li>
+        <li><a class="nav-item" href="archives.html">Archives</a></li>
+        <li><a class="nav-item" href="journal.html">Journal d'activité</a></li>
+        <li><a class="nav-item" href="parametres.html">Paramètres</a></li>
+        <li><a class="nav-item" href="messages.html">Messages</a></li>
+        <li><a class="nav-item" href="mon-profil.html">Mon profil</a></li>
+      </ul>
+    </div>
+    <button class="nav-deconnexion" id="bouton-deconnexion-nav">↩ Se déconnecter</button>
+  </nav>
+
+  <main class="contenu">
+    <div class="entete-page ligne-entete">
+      <div>
+        <h1>Ardoise Révision</h1>
+        <p class="sous-titre">Importez un cours : Ardoise le découpe en sujets et prépare des questions dont chaque bonne réponse cite sa page. Vous relisez, vous validez, la classe révise.</p>
+      </div>
+      <span class="compteur" id="compteur-chapitres" hidden></span>
+    </div>
+
+    <div id="zone-chargement" class="etat-vide"><span class="spinner"></span>Chargement…</div>
+    <div id="zone-fermee" class="etat-vide" hidden></div>
+
+    <!-- =============================================== Liste des cours -->
+    <section id="vue-liste" hidden>
+      <div class="barre-actions">
+        <button type="button" class="bouton bouton-principal" id="bouton-ouvrir-import">+ Importer un cours</button>
+        <div class="champ" style="margin:0;">
+          <select id="filtre-cours" aria-label="Filtrer par cours"><option value="">Tous mes cours</option></select>
+        </div>
+      </div>
+
+      <div class="carte" id="panneau-import" hidden>
+        <h2>Importer un cours</h2>
+        <p class="aide">Un PDF (jusqu'à <span id="max-pages">150</span> pages, 20 Mo) ou des photos de pages. Le texte des PDF est lu dans votre navigateur ; seules les pages scannées ou photographiées sont lues par l'IA. Un chapitre = jusqu'à <span id="pages-chapitre">30</span> pages.</p>
+        <div class="grille-champs">
+          <div class="champ">
+            <label for="import-cours">Classe et cours</label>
+            <select id="import-cours"></select>
+          </div>
+          <div class="champ">
+            <label for="import-titre">Titre</label>
+            <input type="text" id="import-titre" maxlength="200" placeholder="Chapitre 3 : la photosynthèse" />
+          </div>
+        </div>
+        <label class="depot" id="zone-depot" for="import-fichiers">
+          <strong>Choisir un PDF ou des photos</strong><br />ou les déposer ici
+          <div id="nom-fichiers" style="margin-top:8px;"></div>
+        </label>
+        <input type="file" id="import-fichiers" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden />
+        <div class="barre-actions" style="margin:16px 0 0 0;">
+          <button type="button" class="bouton bouton-principal" id="bouton-importer">Importer et lire</button>
+          <button type="button" class="bouton bouton-secondaire" id="bouton-annuler-import">Annuler</button>
+        </div>
+        <div id="suivi-import" hidden>
+          <ul class="etapes" id="etapes-import"></ul>
+          <div class="progression"><div id="barre-import"></div></div>
+          <p class="astuce" id="astuce-import"></p>
+        </div>
+        <div id="message-import"></div>
+      </div>
+
+      <div id="liste-documents" class="liste-docs"></div>
+    </section>
+
+    <!-- =============================================== Un cours -->
+    <section id="vue-document" hidden>
+      <p style="margin:0 0 14px 0;"><button type="button" class="bouton-lien" id="bouton-retour">← Tous les cours</button></p>
+      <div class="carte">
+        <div class="ligne-entete">
+          <div>
+            <h2 id="doc-titre" style="font-size:1.35rem;"></h2>
+            <p class="aide" id="doc-meta" style="margin-bottom:8px;"></p>
+            <div class="pastilles" id="doc-pastilles"></div>
+          </div>
+          <div class="barre-actions" style="margin:0;">
+            <button type="button" class="bouton bouton-secondaire bouton-petit" id="bouton-renommer">Renommer</button>
+            <button type="button" class="bouton bouton-principal bouton-petit" id="bouton-publier">Publier pour la classe</button>
+            <button type="button" class="bouton bouton-secondaire bouton-petit" id="bouton-depublier" hidden>Retirer de la classe</button>
+            <button type="button" class="bouton bouton-danger bouton-petit" id="bouton-supprimer">Supprimer</button>
+          </div>
+        </div>
+        <div id="message-document"></div>
+      </div>
+
+      <div class="carte">
+        <h2>Pages lues</h2>
+        <p class="aide" id="aide-pages"></p>
+        <div class="pages-grille" id="grille-pages"></div>
+        <div class="barre-actions" style="margin:14px 0 0 0;" id="actions-pages">
+          <button type="button" class="bouton bouton-secondaire bouton-petit" id="bouton-reprendre">Reprendre la lecture (choisir le fichier)</button>
+          <input type="file" id="reprise-fichiers" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden />
+        </div>
+        <div id="suivi-reprise" hidden>
+          <ul class="etapes" id="etapes-reprise"></ul>
+          <div class="progression"><div id="barre-reprise"></div></div>
+        </div>
+        <div id="message-pages"></div>
+      </div>
+
+      <div class="carte">
+        <div class="ligne-entete">
+          <div>
+            <h2>Sujets</h2>
+            <p class="aide">Le découpage du cours. Les questions sont rattachées à ces sujets ; renommez-les ou retirez ceux qui ne servent pas.</p>
+          </div>
+          <button type="button" class="bouton bouton-secondaire bouton-petit" id="bouton-decouper">Découper en sujets</button>
+        </div>
+        <div id="liste-sujets"></div>
+        <div id="suivi-sujets" hidden>
+          <ul class="etapes" id="etapes-sujets"></ul>
+          <p class="astuce" id="astuce-sujets"></p>
+        </div>
+        <div id="message-sujets"></div>
+      </div>
+
+      <div class="carte">
+        <h2>Questions</h2>
+        <p class="aide">Chaque bonne réponse cite un passage de son cours, vérifié mot pour mot. Une question qu'Ardoise n'a pas pu prouver est écartée avant de vous être montrée.</p>
+        <div id="formulaire-questions">
+          <div class="grille-champs">
+            <div class="champ">
+              <label for="q-nombre">Nombre de questions</label>
+              <input type="number" id="q-nombre" min="1" max="20" value="10" />
+            </div>
+            <div class="champ">
+              <label for="q-difficulte">Difficulté</label>
+              <select id="q-difficulte">
+                <option value="mixte">Mélangée</option>
+                <option value="facile">Facile</option>
+                <option value="moyen">Moyenne</option>
+                <option value="difficile">Difficile</option>
+              </select>
+            </div>
+          </div>
+          <div class="champ">
+            <label>Sujets (aucun coché = tout le cours)</label>
+            <div id="q-sujets" class="pastilles"></div>
+          </div>
+          <button type="button" class="bouton bouton-principal" id="bouton-generer">Préparer des questions</button>
+          <span class="aide" id="essais-questions" style="margin-left:10px;"></span>
+        </div>
+        <div id="suivi-questions" hidden>
+          <ul class="etapes" id="etapes-questions"></ul>
+          <p class="astuce" id="astuce-questions"></p>
+        </div>
+        <div id="message-questions"></div>
+
+        <div class="onglets" role="tablist" style="margin-top:22px;">
+          <button type="button" class="onglet actif" data-statut="brouillon">À relire <span id="n-brouillon"></span></button>
+          <button type="button" class="onglet" data-statut="validee">Validées <span id="n-validee"></span></button>
+          <button type="button" class="onglet" data-statut="retiree">Retirées <span id="n-retiree"></span></button>
+        </div>
+        <div class="barre-actions" id="actions-lot" style="margin-bottom:12px;">
+          <button type="button" class="bouton bouton-secondaire bouton-petit" id="bouton-tout-valider">Tout valider</button>
+        </div>
+        <div id="liste-questions"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Lecture d'une page du cours (et saisie à la main) -->
+<div class="voile-rev" id="voile-page" role="dialog" aria-modal="true" aria-labelledby="titre-page">
+  <div class="boite-rev">
+    <h3 id="titre-page">Page</h3>
+    <div class="texte-page" id="texte-page"></div>
+    <div class="champ" id="zone-saisie-page" hidden style="margin-top:12px;">
+      <label for="saisie-page">Texte de la page (corrigez ou recopiez-le)</label>
+      <textarea id="saisie-page" style="min-height:220px;"></textarea>
+    </div>
+    <div id="message-page"></div>
+    <div class="pied-boite">
+      <button type="button" class="bouton bouton-secondaire" id="bouton-corriger-page">Corriger le texte</button>
+      <button type="button" class="bouton bouton-principal" id="bouton-enregistrer-page" hidden>Enregistrer</button>
+      <button type="button" class="bouton bouton-secondaire" id="bouton-fermer-page">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Correction d'une question -->
+<div class="voile-rev" id="voile-question" role="dialog" aria-modal="true" aria-labelledby="titre-edition">
+  <div class="boite-rev">
+    <h3 id="titre-edition">Corriger la question</h3>
+    <div class="champ">
+      <label for="e-enonce">Énoncé</label>
+      <textarea id="e-enonce" maxlength="1000"></textarea>
+    </div>
+    <div class="grille-champs">
+      <div class="champ">
+        <label for="e-difficulte">Difficulté</label>
+        <select id="e-difficulte"><option value="facile">Facile</option><option value="moyen">Moyenne</option><option value="difficile">Difficile</option></select>
+      </div>
+      <div class="champ">
+        <label for="e-sujet">Sujet</label>
+        <select id="e-sujet"></select>
+      </div>
+    </div>
+    <p class="aide" style="font-size:0.82rem;">Cochez la bonne réponse. Sa citation doit être recopiée telle quelle depuis la page indiquée ; « … » permet de sauter un passage.</p>
+    <div id="e-options"></div>
+    <button type="button" class="bouton bouton-secondaire bouton-petit" id="bouton-ajouter-option">+ Ajouter une option</button>
+    <div class="champ" style="margin-top:14px;">
+      <label for="e-explication">Explication (montrée à l'élève après sa réponse)</label>
+      <textarea id="e-explication" maxlength="1500"></textarea>
+    </div>
+    <div id="message-edition"></div>
+    <div class="pied-boite">
+      <button type="button" class="bouton bouton-secondaire" id="bouton-annuler-edition">Annuler</button>
+      <button type="button" class="bouton bouton-principal" id="bouton-enregistrer-edition">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_BASE_URL = "https://scolaire-saas-backend.onrender.com";
+
+
+  // Session par défaut = sessionStorage (effacée à la fermeture du navigateur),
+  // sauf si "Se souvenir de moi" a été coché à la connexion (alors localStorage).
+  function obtenirDuStockage(cle) {
+    return sessionStorage.getItem(cle) || localStorage.getItem(cle);
+  }
+  function definirDansStockage(cle, valeur) {
+    if (sessionStorage.getItem('ardoise_refresh_token')) sessionStorage.setItem(cle, valeur);
+    else localStorage.setItem(cle, valeur);
+  }
+
+  function obtenirTokens() {
+    return { accessToken: obtenirDuStockage('ardoise_access_token'), refreshToken: obtenirDuStockage('ardoise_refresh_token') };
+  }
+  function retourConnexion() {
+    ['ardoise_access_token','ardoise_refresh_token','ardoise_user'].forEach(cle => { localStorage.removeItem(cle); sessionStorage.removeItem(cle); });
+    window.location.href = 'connexion.html';
+  }
+  async function rafraichirToken(refreshToken) {
+    const reponse = await fetch(`${API_BASE_URL}/auth/refresh`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: refreshToken }) });
+    if (!reponse.ok) return null;
+    const donnees = await reponse.json();
+    definirDansStockage('ardoise_access_token', donnees.access_token);
+    return donnees.access_token;
+  }
+  async function appelApi(chemin, options = {}) {
+    let { accessToken, refreshToken } = obtenirTokens();
+    if (!accessToken) { retourConnexion(); return null; }
+    const executer = (token) => fetch(`${API_BASE_URL}${chemin}`, { ...options, headers: { ...(options.headers || {}), Authorization: `Bearer ${token}` } });
+    let reponse = await executer(accessToken);
+    if (reponse.status === 401 && refreshToken) {
+      const nouveauToken = await rafraichirToken(refreshToken);
+      if (!nouveauToken) { retourConnexion(); return null; }
+      reponse = await executer(nouveauToken);
+    }
+    if (reponse.status === 401) { retourConnexion(); return null; }
+    // 428 : le serveur exige le changement du mot de passe provisoire avant
+    // tout autre usage. On y renvoie plutôt que d'afficher une erreur
+    // incompréhensible sur chaque écran.
+    if (reponse.status === 428) {
+      window.location.href = 'changer-mot-de-passe.html';
+      return null;
+    }
+    return reponse;
+  }
+
+  document.getElementById('bouton-deconnexion-nav')?.addEventListener('click', async () => {
+    const { refreshToken } = obtenirTokens();
+    try {
+      await fetch(`${API_BASE_URL}/auth/logout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: refreshToken }) });
+    } catch (e) {}
+    retourConnexion();
+  });
+
+  (function () {
+  'use strict';
+  /* ======================================================================
+     ARDOISE RÉVISION — ÉCRAN DE L'ENSEIGNANT (phase 1)
+
+     Ce que fait l'écran, dans l'ordre où l'enseignant le vit :
+       1. il choisit une classe-cours, un titre et un PDF (ou des photos) ;
+       2. le TEXTE des PDF est lu ici, dans le navigateur (pdf.js) : rien
+          n'est envoyé à l'IA pour une page qui a déjà du texte. Seules les
+          pages scannées ou photographiées partent, une à une, en image ;
+       3. le serveur découpe le cours en sujets, puis prépare des questions
+          dont chaque bonne réponse cite sa page — citation revérifiée mot
+          pour mot côté serveur ;
+       4. l'enseignant relit, corrige, valide, puis publie pour sa classe.
+
+     Le fichier d'origine n'est pas conservé en phase 1 : seul le texte lu
+     l'est. D'où « Reprendre la lecture » qui redemande le fichier.
+     ====================================================================== */
+  const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const TEXTE_MIN_PAGE = 30;        // en dessous, la page est traitée comme une image
+  const LOT_PAGES = 20;             // pages de texte par envoi (le serveur en accepte 40)
+  const COTE_IMAGE = 1600;          // plus grand côté d'une page envoyée à l'IA
+  const IMAGE_MAX = 1500000;        // marge sous la limite serveur (1,6 M caractères base64)
+
+  const ASTUCES = [
+    'Les pages qui contiennent déjà du texte sont lues ici même : elles ne consomment aucune lecture par l’IA.',
+    'Une question n’est jamais publiée sans vous : elle reste « à relire » tant que vous ne l’avez pas validée.',
+    'Cliquez sur une citation pour voir la page du cours d’où elle vient.',
+    'Une citation peut sauter un passage avec « … » : chaque morceau doit rester recopié tel quel.',
+    'Un chapitre, c’est jusqu’à 30 pages : un cours de 45 pages compte pour deux chapitres du mois.'
+  ];
+
+  const etat = {
+    config: null, cours: [], documents: [],
+    doc: null, sujets: [], pagesLues: new Map(), compteQuestions: {},
+    onglet: 'brouillon', questions: [], edition: null, pageOuverte: null
+  };
+
+  const $ = (id) => document.getElementById(id);
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function message(zone, texte, type) {
+    const el = $(zone);
+    if (!el) return;
+    el.innerHTML = texte ? `<div class="message ${type || 'info'}">${esc(texte)}</div>` : '';
+  }
+  function libelleDate(d) {
+    try { return new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; }
+  }
+
+  /** Bouton occupé : désactivé, avec un spinner, rendu à son libellé après. */
+  async function occuper(bouton, libelle, travail) {
+    const avant = bouton ? bouton.innerHTML : '';
+    if (bouton) { bouton.disabled = true; bouton.innerHTML = `<span class="spinner"></span>${esc(libelle)}`; }
+    try { return await travail(); } finally { if (bouton) { bouton.disabled = false; bouton.innerHTML = avant; } }
+  }
+
+  /** Corps JSON d'une requête : `appelApi(chemin, { method: 'POST', ...json(objet) })`. */
+  function json(objet) {
+    return { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(objet) };
+  }
+
+  /**
+   * Lit la réponse d'un `appelApi(...)` : { ok, status, donnees }. Une coupure
+   * réseau devient une erreur lisible. Les appels restent écrits en clair
+   * (chemin et méthode littéraux) pour que audit-contrat-api.py
+   * les rapproche des routes du serveur.
+   */
+  async function lire(promesse) {
+    let r;
+    try { r = await promesse; } catch (e) {
+      return { ok: false, status: 0, donnees: { message: 'Connexion impossible. Vérifiez votre réseau puis réessayez.' } };
+    }
+    if (!r) return { ok: false, status: 0, donnees: { message: 'Session expirée.' } };
+    let donnees = {};
+    try { donnees = await r.json(); } catch (e) { donnees = {}; }
+    if (!r.ok && !donnees.message) donnees.message = `Erreur ${r.status}. Réessayez dans un instant.`;
+    return { ok: r.ok, status: r.status, donnees };
+  }
+
+  /* ------------------------------------------------------------ Étapes */
+  function Etapes(idListe, idBarre, idAstuce) {
+    const liste = $(idListe);
+    let minuteur = null;
+    return {
+      poser(libelles) {
+        liste.innerHTML = libelles.map((l, i) => `<li data-i="${i}"><span class="puce">○</span><span class="l">${esc(l)}</span></li>`).join('');
+        if (idBarre) $(idBarre).style.width = '0%';
+        if (idAstuce) {
+          let i = Math.floor(Math.random() * ASTUCES.length);
+          $(idAstuce).textContent = ASTUCES[i];
+          clearInterval(minuteur);
+          minuteur = setInterval(() => { i = (i + 1) % ASTUCES.length; $(idAstuce).textContent = ASTUCES[i]; }, 7000);
+        }
+      },
+      marquer(i, statut, libelle) {
+        const li = liste.querySelector(`li[data-i="${i}"]`);
+        if (!li) return;
+        li.className = statut;
+        li.querySelector('.puce').innerHTML = statut === 'fait' ? '✓' : statut === 'erreur' ? '✕' : statut === 'en-cours' ? '<span class="spinner" style="margin:0;"></span>' : '○';
+        if (libelle) li.querySelector('.l').textContent = libelle;
+      },
+      avancer(fraction) { if (idBarre) $(idBarre).style.width = `${Math.round(Math.max(0, Math.min(1, fraction)) * 100)}%`; },
+      finir() { clearInterval(minuteur); }
+    };
+  }
+
+  /* ------------------------------------------------------- Chargement */
+  async function demarrer() {
+    const r = await lire(appelApi('/revision/etat'));
+    $('zone-chargement').hidden = true;
+    if (!r.ok) {
+      afficherFerme(r.donnees.message || 'Ardoise Révision est indisponible pour le moment.');
+      return;
+    }
+    etat.config = r.donnees;
+    if (!r.donnees.offre) {
+      afficherFerme('Ardoise Révision ne fait pas partie de l’abonnement de votre école. La Direction peut l’ajouter depuis la page Abonnements.');
+      return;
+    }
+    if (!r.donnees.ouvert) {
+      afficherFerme('Ardoise Révision n’est pas encore ouvert pour votre école. Il est déployé progressivement : votre Direction sera prévenue dès son ouverture.');
+      return;
+    }
+    $('max-pages').textContent = r.donnees.limites_import.pages;
+    $('pages-chapitre').textContent = r.donnees.pages_par_chapitre;
+    afficherCompteur(r.donnees.chapitres);
+    const c = await lire(appelApi('/revision/mes-cours'));
+    etat.cours = c.ok ? c.donnees.cours : [];
+    remplirCours();
+    $('vue-liste').hidden = false;
+    const id = new URLSearchParams(location.search).get('document');
+    if (id) ouvrirDocument(id); else chargerDocuments();
+  }
+
+  function afficherFerme(texte) {
+    $('zone-fermee').textContent = texte;
+    $('zone-fermee').hidden = false;
+  }
+
+  function afficherCompteur(ch) {
+    const el = $('compteur-chapitres');
+    if (!ch) { el.hidden = true; return; }
+    el.hidden = false;
+    el.textContent = ch.limite === null
+      ? `${ch.utilises} chapitre(s) ce mois`
+      : `${ch.utilises} / ${ch.limite} chapitres ce mois`;
+    el.classList.toggle('plein', ch.limite !== null && ch.utilises >= ch.limite);
+    el.title = 'Un chapitre = jusqu’à 30 pages. Le compteur repart le 1er du mois.';
+  }
+
+  async function rafraichirCompteur() {
+    const r = await lire(appelApi('/revision/etat'));
+    if (r.ok) { etat.config = r.donnees; afficherCompteur(r.donnees.chapitres); }
+  }
+
+  function remplirCours() {
+    const options = etat.cours.map((c) => `<option value="${esc(c.classe_cours_id)}">${esc(c.classe)} — ${esc(c.cours)}</option>`).join('');
+    $('import-cours').innerHTML = options || '<option value="">Aucun cours attribué</option>';
+    $('filtre-cours').innerHTML = '<option value="">Tous mes cours</option>' + options;
+  }
+
+  async function chargerDocuments() {
+    const zone = $('liste-documents');
+    zone.innerHTML = '<p class="etat-vide" style="grid-column:1/-1;"><span class="spinner"></span>Chargement…</p>';
+    const filtre = $('filtre-cours').value;
+    const requete = filtre ? `?classe_cours_id=${encodeURIComponent(filtre)}` : '';
+    const r = await lire(appelApi(`/revision/documents${requete}`));
+    if (!r.ok) { zone.innerHTML = `<p class="etat-vide" style="grid-column:1/-1;">${esc(r.donnees.message)}</p>`; return; }
+    etat.documents = r.donnees.documents;
+    if (!etat.documents.length) {
+      zone.innerHTML = `<p class="etat-vide" style="grid-column:1/-1;">${etat.cours.length
+        ? 'Aucun cours importé pour l’instant. Commencez par « Importer un cours ».'
+        : 'Aucun cours ne vous est attribué cette année : la Direction les attribue depuis la page Cours.'}</p>`;
+      return;
+    }
+    zone.innerHTML = etat.documents.map((d) => `
+      <button type="button" class="doc" data-id="${esc(d.id)}">
+        <div class="titre-doc">${esc(d.titre)}</div>
+        <div class="meta">${esc(d.classe || '')} · ${esc(d.cours || '')} · ${d.nb_pages} p.${d.auteur ? ` · ${esc(d.auteur)}` : ''}</div>
+        <div class="pastilles">${pastillesDocument(d)}</div>
+      </button>`).join('');
+  }
+
+  function pastillesDocument(d) {
+    const p = [];
+    if (d.publie_le) p.push('<span class="pastille ok">Publié</span>');
+    if (d.statut === 'erreur') p.push('<span class="pastille ko">À relancer</span>');
+    else if (d.statut !== 'pret') p.push(`<span class="pastille att">Lecture ${d.pages_lues || 0}/${d.nb_pages}</span>`);
+    if (d.sujets) p.push(`<span class="pastille">${d.sujets} sujet(s)</span>`);
+    if (d.questions_a_relire) p.push(`<span class="pastille att">${d.questions_a_relire} à relire</span>`);
+    if (d.questions_validees) p.push(`<span class="pastille ok">${d.questions_validees} validée(s)</span>`);
+    return p.join('');
+  }
+
+  /* ---------------------------------------------------- Lire un fichier */
+  function chargerPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = PDFJS;
+      s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; resolve(window.pdfjsLib); };
+      s.onerror = () => reject(new Error('Le lecteur de PDF n’a pas pu être chargé. Vérifiez votre connexion.'));
+      document.head.appendChild(s);
+    });
+  }
+
+  /** Décrit les fichiers choisis : { source, nbPages, pdf?, images? } ou lève une erreur lisible. */
+  async function analyserFichiers(fichiers) {
+    const max = etat.config.limites_import;
+    const liste = Array.from(fichiers || []);
+    if (!liste.length) throw new Error('Choisissez un PDF ou des photos du cours.');
+    const total = liste.reduce((n, f) => n + f.size, 0);
+    if (total > max.taille_mo * 1024 * 1024) throw new Error(`Le fichier dépasse ${max.taille_mo} Mo. Importez le cours chapitre par chapitre.`);
+    const pdfs = liste.filter((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+    if (pdfs.length) {
+      if (liste.length > 1) throw new Error('Choisissez un seul PDF, ou bien uniquement des photos.');
+      const pdfjs = await chargerPdfJs();
+      let pdf;
+      try { pdf = await pdfjs.getDocument({ data: await pdfs[0].arrayBuffer() }).promise; } catch (e) {
+        throw new Error('Ce PDF ne s’ouvre pas (protégé par un mot de passe ou abîmé).');
+      }
+      if (pdf.numPages > max.pages) throw new Error(`Ce PDF a ${pdf.numPages} pages : un import est limité à ${max.pages}. Importez-le chapitre par chapitre.`);
+      return { source: 'pdf', nbPages: pdf.numPages, pdf };
+    }
+    const images = liste.filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type));
+    if (images.length !== liste.length) throw new Error('Formats acceptés : PDF, JPEG, PNG ou WebP.');
+    if (images.length > max.pages) throw new Error(`${images.length} photos : un import est limité à ${max.pages} pages.`);
+    images.sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true }));
+    return { source: 'photos', nbPages: images.length, images };
+  }
+
+  async function textePagePdf(page) {
+    const contenu = await page.getTextContent();
+    return contenu.items.map((it) => (it.str || '') + (it.hasEOL ? '\n' : '')).join('')
+      .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  function toileEnJpeg(toile) {
+    for (const qualite of [0.82, 0.7, 0.55]) {
+      const url = toile.toDataURL('image/jpeg', qualite);
+      if (url.length <= IMAGE_MAX) return url;
+    }
+    // Encore trop lourde : on réduit l'image elle-même.
+    const petite = document.createElement('canvas');
+    petite.width = Math.round(toile.width * 0.7);
+    petite.height = Math.round(toile.height * 0.7);
+    petite.getContext('2d').drawImage(toile, 0, 0, petite.width, petite.height);
+    return petite.toDataURL('image/jpeg', 0.6);
+  }
+
+  async function imagePagePdf(page) {
+    const base = page.getViewport({ scale: 1 });
+    const viewport = page.getViewport({ scale: COTE_IMAGE / Math.max(base.width, base.height) });
+    const toile = document.createElement('canvas');
+    toile.width = Math.round(viewport.width);
+    toile.height = Math.round(viewport.height);
+    const ctx = toile.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, toile.width, toile.height);
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    return toileEnJpeg(toile);
+  }
+
+  async function imagePhoto(fichier) {
+    const url = URL.createObjectURL(fichier);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = () => reject(new Error(`La photo « ${fichier.name} » ne s’ouvre pas.`));
+        i.src = url;
+      });
+      const echelle = Math.min(1, COTE_IMAGE / Math.max(img.naturalWidth, img.naturalHeight));
+      const toile = document.createElement('canvas');
+      toile.width = Math.round(img.naturalWidth * echelle);
+      toile.height = Math.round(img.naturalHeight * echelle);
+      const ctx = toile.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, toile.width, toile.height);
+      ctx.drawImage(img, 0, 0, toile.width, toile.height);
+      return toileEnJpeg(toile);
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  /**
+   * Lit les pages d'un fichier analysé et les envoie au document `docId`.
+   * `dejaLues` : numéros à sauter (reprise). Renvoie { lues, echecs, arret }.
+   * `arret` porte le message qui a interrompu la lecture (plafond, essais épuisés).
+   */
+  async function lirePages(docId, fichier, dejaLues, etapes, indexEtape) {
+    const total = fichier.nbPages;
+    const aFaire = [];
+    for (let n = 1; n <= total; n += 1) if (!dejaLues.has(n)) aFaire.push(n);
+    const lot = [];
+    const scans = [];
+    let lues = 0, echecs = 0, arret = null, faits = 0;
+    const libelle = (t) => etapes.marquer(indexEtape, 'en-cours', t);
+
+    async function viderLot() {
+      if (!lot.length) return;
+      const envoi = lot.splice(0, lot.length);
+      const r = await lire(appelApi(`/revision/documents/${docId}/pages`, { method: 'POST', ...json({ pages: envoi }) }));
+      if (!r.ok) throw new Error(r.donnees.message);
+      lues += envoi.length;
+    }
+
+    // 1. Le texte des PDF, lu ici.
+    if (fichier.source === 'pdf') {
+      for (const n of aFaire) {
+        libelle(`Lecture du texte — page ${n} sur ${total}`);
+        const page = await fichier.pdf.getPage(n);
+        const texte = await textePagePdf(page);
+        if (texte.replace(/\s/g, '').length >= TEXTE_MIN_PAGE) lot.push({ numero: n, texte });
+        else scans.push(n);
+        if (lot.length >= LOT_PAGES) await viderLot();
+        faits += 1;
+        etapes.avancer((faits / aFaire.length) * (scans.length ? 0.5 : 1));
+      }
+      await viderLot();
+    } else {
+      scans.push(...aFaire);
+    }
+
+    // 2. Les pages scannées ou photographiées : une image par page, lue par l'IA.
+    for (let i = 0; i < scans.length; i += 1) {
+      const n = scans[i];
+      libelle(`Lecture par l’IA — page ${n} (${i + 1} sur ${scans.length})`);
+      let image;
+      try {
+        image = fichier.source === 'pdf' ? await imagePagePdf(await fichier.pdf.getPage(n)) : await imagePhoto(fichier.images[n - 1]);
+      } catch (e) { echecs += 1; continue; }
+      let r = await lire(appelApi(`/revision/documents/${docId}/pages/${n}/image`, { method: 'POST', ...json({ image }) }));
+      if (r.status === 409 && r.donnees.code === 'generation_en_cours') {
+        await new Promise((ok) => setTimeout(ok, 4000));
+        r = await lire(appelApi(`/revision/documents/${docId}/pages/${n}/image`, { method: 'POST', ...json({ image }) }));
+      }
+      if (r.ok) { if (r.donnees.vide) echecs += 1; else lues += 1; }
+      else if (['plafond_atteint', 'essais_epuises'].includes(r.donnees.code) || r.status === 403) { arret = r.donnees.message; break; }
+      else echecs += 1;
+      etapes.avancer(0.5 + ((i + 1) / scans.length) * 0.5);
+    }
+    etapes.avancer(1);
+    return { lues, echecs, arret, scans: scans.length };
+  }
+
+  /* ---------------------------------------------------------- Importer */
+  async function importer() {
+    const bouton = $('bouton-importer');
+    message('message-import', '');
+    const classeCoursId = $('import-cours').value;
+    const titre = $('import-titre').value.trim();
+    if (!classeCoursId) { message('message-import', 'Choisissez la classe et le cours.', 'erreur'); return; }
+    if (!titre) { message('message-import', 'Donnez un titre au cours.', 'erreur'); $('import-titre').focus(); return; }
+
+    await occuper(bouton, 'Import en cours…', async () => {
+      $('bouton-annuler-import').disabled = true;
+      const etapes = Etapes('etapes-import', 'barre-import', 'astuce-import');
+      etapes.poser(['Ouverture du fichier', 'Lecture des pages', 'Découpage en sujets']);
+      $('suivi-import').hidden = false;
+      let docId = null;
+      try {
+        etapes.marquer(0, 'en-cours');
+        const fichier = await analyserFichiers($('import-fichiers').files);
+        const cree = await lire(appelApi('/revision/documents', { method: 'POST', ...json({ titre, classe_cours_id: classeCoursId, source: fichier.source, nb_pages: fichier.nbPages }) }));
+        if (!cree.ok) throw new Error(cree.donnees.message);
+        docId = cree.donnees.document.id;
+        etapes.marquer(0, 'fait', `Fichier ouvert — ${fichier.nbPages} page(s)`);
+
+        etapes.marquer(1, 'en-cours');
+        const res = await lirePages(docId, fichier, new Set(), etapes, 1);
+        etapes.marquer(1, res.arret ? 'erreur' : 'fait', `${res.lues} page(s) lue(s) sur ${fichier.nbPages}${res.echecs ? ` · ${res.echecs} illisible(s)` : ''}`);
+        if (res.arret) throw new Error(res.arret);
+
+        etapes.marquer(2, 'en-cours', 'Découpage en sujets par l’IA…');
+        const s = await lire(appelApi(`/revision/documents/${docId}/sujets`, { method: 'POST' }));
+        if (!s.ok) { etapes.marquer(2, 'erreur'); throw new Error(s.donnees.message); }
+        etapes.marquer(2, 'fait', `${s.donnees.sujets.length} sujet(s) trouvés`);
+        etapes.finir();
+        $('import-fichiers').value = '';
+        $('nom-fichiers').textContent = '';
+        $('import-titre').value = '';
+        rafraichirCompteur();
+        await ouvrirDocument(docId, 'Cours importé. Vérifiez les sujets, puis préparez des questions.');
+      } catch (e) {
+        etapes.finir();
+        message('message-import', docId
+          ? `${e.message} Le cours est enregistré : ouvrez-le dans la liste pour reprendre là où la lecture s’est arrêtée.`
+          : e.message, 'erreur');
+        if (docId) { rafraichirCompteur(); chargerDocuments(); }
+      } finally {
+        $('bouton-annuler-import').disabled = false;
+      }
+    });
+  }
+
+  /* ------------------------------------------------------- Un document */
+  async function ouvrirDocument(id, annonce) {
+    $('vue-liste').hidden = true;
+    $('vue-document').hidden = false;
+    $('panneau-import').hidden = true;
+    history.replaceState(null, '', `?document=${encodeURIComponent(id)}`);
+    window.scrollTo(0, 0);
+    message('message-document', '');
+    ['message-pages', 'message-sujets', 'message-questions'].forEach((z) => message(z, ''));
+    $('doc-titre').textContent = 'Chargement…';
+    const ok = await rechargerDocument(id);
+    if (!ok) return;
+    if (annonce) message('message-document', annonce, 'succes');
+    etat.onglet = etat.compteQuestions.brouillon || !etat.compteQuestions.validee ? 'brouillon' : 'validee';
+    chargerQuestions();
+  }
+
+  async function rechargerDocument(id) {
+    const r = await lire(appelApi(`/revision/documents/${id || etat.doc.id}`));
+    if (!r.ok) {
+      $('doc-titre').textContent = '';
+      message('message-document', r.donnees.message, 'erreur');
+      return false;
+    }
+    etat.doc = r.donnees.document;
+    etat.sujets = r.donnees.sujets;
+    etat.compteQuestions = r.donnees.questions;
+    etat.pagesLues = new Map(r.donnees.pages.map((p) => [p.numero, p]));
+    afficherDocument();
+    return true;
+  }
+
+  function afficherDocument() {
+    const d = etat.doc;
+    const publie = Boolean(d.publie_le);
+    $('doc-titre').textContent = d.titre;
+    $('doc-meta').textContent = `${d.classe || ''} · ${d.cours || ''} · ${d.nb_pages} page(s) · ${d.chapitres ? `${d.chapitres} chapitre(s) décompté(s)` : 'pas encore décompté'} · importé le ${libelleDate(d.created_at)}`;
+    const lues = [...etat.pagesLues.values()].filter((p) => p.caracteres > 0).length;
+    $('doc-pastilles').innerHTML = pastillesDocument({
+      ...d, pages_lues: lues, sujets: etat.sujets.length,
+      questions_a_relire: etat.compteQuestions.brouillon, questions_validees: etat.compteQuestions.validee
+    }) + (d.erreur ? `<span class="pastille ko">${esc(d.erreur)}</span>` : '');
+    $('bouton-publier').hidden = publie;
+    $('bouton-depublier').hidden = !publie;
+    $('bouton-publier').disabled = d.statut !== 'pret' || !etat.compteQuestions.validee;
+    $('bouton-publier').title = $('bouton-publier').disabled ? 'Validez au moins une question pour publier.' : '';
+    $('bouton-supprimer').hidden = publie && !(etat.config && etat.config.direction);
+
+    // Pages
+    const manquantes = d.nb_pages - lues;
+    $('aide-pages').textContent = manquantes
+      ? `${lues} page(s) lue(s) sur ${d.nb_pages}. Les pages en rouge ou en pointillé n’ont pas de texte : reprenez la lecture avec le fichier, ou cliquez sur une page pour recopier son texte.`
+      : `Les ${d.nb_pages} pages sont lues. Cliquez sur une page pour relire son texte.`;
+    const puces = [];
+    for (let n = 1; n <= d.nb_pages; n += 1) {
+      const p = etat.pagesLues.get(n);
+      const cls = !p ? 'manquante' : p.caracteres ? '' : 'vide';
+      puces.push(`<button type="button" class="page-puce ${cls}" data-page="${n}" title="${p ? `${p.caracteres} caractères · ${p.origine}` : 'Pas encore lue'}">${n}</button>`);
+    }
+    $('grille-pages').innerHTML = puces.join('');
+    $('actions-pages').hidden = publie || !manquantes;
+
+    // Sujets
+    const g = d.generations;
+    $('bouton-decouper').textContent = etat.sujets.length ? `Refaire le découpage (${g.sujets}/${g.max.sujets})` : 'Découper en sujets';
+    $('bouton-decouper').disabled = publie || g.sujets >= g.max.sujets;
+    $('bouton-decouper').hidden = publie;
+    $('liste-sujets').innerHTML = etat.sujets.length ? etat.sujets.map((s) => `
+      <div class="sujet">
+        <div>
+          <div class="t">${esc(s.titre)} <span class="pastille">p. ${esc(plagePages(s.pages))}</span></div>
+          ${s.resume ? `<div class="r">${esc(s.resume)}</div>` : ''}
+          ${s.notions.length ? `<div class="notions">${s.notions.map((n) => esc(n.titre)).join(' · ')}</div>` : ''}
+        </div>
+        ${publie ? '' : `<div class="actions-sujet">
+          <button type="button" class="bouton bouton-secondaire bouton-petit" data-renommer-sujet="${esc(s.id)}">Renommer</button>
+          <button type="button" class="bouton bouton-danger bouton-petit" data-retirer-sujet="${esc(s.id)}">Retirer</button>
+        </div>`}
+      </div>`).join('') : '<p class="aide">Pas encore de sujets. Terminez la lecture des pages, puis lancez le découpage.</p>';
+
+    // Formulaire de questions
+    $('formulaire-questions').hidden = publie || !etat.sujets.length;
+    $('q-sujets').innerHTML = etat.sujets.map((s) => `<label class="pastille" style="cursor:pointer;"><input type="checkbox" value="${esc(s.id)}" style="margin:0 5px 0 0;" />${esc(s.titre)}</label>`).join('');
+    $('essais-questions').textContent = `${g.questions}/${g.max.questions} lots utilisés`;
+    $('bouton-generer').disabled = g.questions >= g.max.questions;
+
+    ['brouillon', 'validee', 'retiree'].forEach((s) => { $(`n-${s}`).textContent = etat.compteQuestions[s] ? `\u00a0(${etat.compteQuestions[s]})` : ''; });
+  }
+
+  function plagePages(pages) {
+    const l = (pages || []).slice().sort((a, b) => a - b);
+    if (!l.length) return '?';
+    const morceaux = [];
+    let debut = l[0], prec = l[0];
+    for (const n of l.slice(1).concat([null])) {
+      if (n === prec + 1) { prec = n; continue; }
+      morceaux.push(debut === prec ? `${debut}` : `${debut}–${prec}`);
+      debut = prec = n;
+    }
+    return morceaux.join(', ');
+  }
+
+  /* ----------------------------------------------------------- Sujets */
+  async function decouper() {
+    const bouton = $('bouton-decouper');
+    if (etat.sujets.length && !(await window.ArdoiseUI.confirmer('Refaire le découpage remplace les sujets actuels. Les questions déjà préparées restent, sans sujet. Continuer ?', { danger: false, libelleValider: 'Refaire le découpage' }))) return;
+    message('message-sujets', '');
+    await occuper(bouton, 'Découpage…', async () => {
+      const etapes = Etapes('etapes-sujets', null, 'astuce-sujets');
+      etapes.poser(['Lecture du cours par l’IA', 'Rangement en sujets']);
+      $('suivi-sujets').hidden = false;
+      etapes.marquer(0, 'en-cours');
+      const r = await lire(appelApi(`/revision/documents/${etat.doc.id}/sujets`, { method: 'POST' }));
+      etapes.finir();
+      $('suivi-sujets').hidden = true;
+      if (!r.ok) { message('message-sujets', r.donnees.message, 'erreur'); await rechargerDocument(); return; }
+      message('message-sujets', `${r.donnees.sujets.length} sujet(s) trouvés.${r.donnees.tronque ? ' Le cours était long : seule sa première partie a pu être lue en une fois.' : ''}`, 'succes');
+      await rechargerDocument();
+      rafraichirCompteur();
+    });
+  }
+
+  async function renommerSujet(id, bouton) {
+    const s = etat.sujets.find((x) => x.id === id);
+    const titre = await window.ArdoiseUI.demander('Nouveau titre du sujet', s ? s.titre : '');
+    if (!titre || !titre.trim()) return;
+    await occuper(bouton, '…', async () => {
+      const r = await lire(appelApi(`/revision/sujets/${id}`, { method: 'PATCH', ...json({ titre: titre.trim() }) }));
+      message('message-sujets', r.donnees.message, r.ok ? 'succes' : 'erreur');
+      if (r.ok) await rechargerDocument();
+    });
+  }
+
+  async function retirerSujet(id, bouton) {
+    if (!(await window.ArdoiseUI.confirmer('Retirer ce sujet ? Ses questions restent, sans sujet.', { libelleValider: 'Retirer' }))) return;
+    await occuper(bouton, '…', async () => {
+      const r = await lire(appelApi(`/revision/sujets/${id}`, { method: 'DELETE' }));
+      message('message-sujets', r.donnees.message, r.ok ? 'succes' : 'erreur');
+      if (r.ok) await rechargerDocument();
+    });
+  }
+
+  /* -------------------------------------------------------- Questions */
+  async function generer() {
+    const bouton = $('bouton-generer');
+    const nombre = Math.min(20, Math.max(1, parseInt($('q-nombre').value, 10) || 10));
+    const sujets = Array.from($('q-sujets').querySelectorAll('input:checked')).map((c) => c.value);
+    message('message-questions', '');
+    await occuper(bouton, 'Préparation…', async () => {
+      const etapes = Etapes('etapes-questions', null, 'astuce-questions');
+      etapes.poser(['Rédaction des questions par l’IA', 'Vérification de chaque citation dans le cours']);
+      $('suivi-questions').hidden = false;
+      etapes.marquer(0, 'en-cours');
+      const t = setTimeout(() => { etapes.marquer(0, 'fait'); etapes.marquer(1, 'en-cours'); }, 12000);
+      const r = await lire(appelApi(`/revision/documents/${etat.doc.id}/questions`, { method: 'POST', ...json({ nombre, difficulte: $('q-difficulte').value, sujets }) }));
+      clearTimeout(t);
+      etapes.finir();
+      $('suivi-questions').hidden = true;
+      if (!r.ok) { message('message-questions', r.donnees.message, 'erreur'); await rechargerDocument(); return; }
+      const d = r.donnees;
+      let texte = d.message;
+      if (d.ecartees) texte += ` ${d.ecartees} proposition(s) écartée(s) faute de preuve dans le cours.`;
+      message('message-questions', texte, d.creees ? 'succes' : 'info');
+      etat.onglet = 'brouillon';
+      await rechargerDocument();
+      chargerQuestions();
+      rafraichirCompteur();
+    });
+  }
+
+  async function chargerQuestions() {
+    document.querySelectorAll('.onglet').forEach((o) => o.classList.toggle('actif', o.dataset.statut === etat.onglet));
+    $('actions-lot').hidden = etat.onglet !== 'brouillon' || !etat.compteQuestions.brouillon;
+    const zone = $('liste-questions');
+    zone.innerHTML = '<p class="aide"><span class="spinner"></span>Chargement…</p>';
+    const r = await lire(appelApi(`/revision/documents/${etat.doc.id}/questions?statut=${etat.onglet}`));
+    if (!r.ok) { zone.innerHTML = `<p class="message erreur">${esc(r.donnees.message)}</p>`; return; }
+    etat.questions = r.donnees.questions;
+    if (!etat.questions.length) {
+      zone.innerHTML = `<p class="aide">${{
+        brouillon: 'Aucune question à relire.',
+        validee: 'Aucune question validée pour l’instant.',
+        retiree: 'Aucune question retirée.'
+      }[etat.onglet]}</p>`;
+      return;
+    }
+    zone.innerHTML = etat.questions.map(carteQuestion).join('');
+  }
+
+  const LIB_DIFF = { facile: 'Facile', moyen: 'Moyenne', difficile: 'Difficile' };
+  function carteQuestion(q) {
+    const options = (q.options || []).map((o) => `
+      <li class="${o.juste ? 'juste' : ''}">
+        ${o.juste ? '<span class="marque-juste">✓</span>' : ''}${esc(o.texte)}
+        ${o.citation ? `<div class="preuve">p. ${o.page} — « <a href="#" role="button" class="lien-citation" data-citation="${esc(q.id)}" data-page="${o.page}" data-texte="${esc(o.citation)}">${esc(o.citation)}</a> »</div>` : ''}
+      </li>`).join('');
+    const actions = {
+      brouillon: `<button type="button" class="bouton bouton-principal bouton-petit" data-action="valider" data-id="${esc(q.id)}">Valider</button>
+                  <button type="button" class="bouton bouton-secondaire bouton-petit" data-action="corriger" data-id="${esc(q.id)}">Corriger</button>
+                  <button type="button" class="bouton bouton-danger bouton-petit" data-action="retirer" data-id="${esc(q.id)}">Retirer</button>`,
+      validee: `<button type="button" class="bouton bouton-secondaire bouton-petit" data-action="corriger" data-id="${esc(q.id)}">Corriger</button>
+                <button type="button" class="bouton bouton-secondaire bouton-petit" data-action="brouillon" data-id="${esc(q.id)}">Remettre à relire</button>
+                <button type="button" class="bouton bouton-danger bouton-petit" data-action="retirer" data-id="${esc(q.id)}">Retirer</button>`,
+      retiree: `<button type="button" class="bouton bouton-secondaire bouton-petit" data-action="brouillon" data-id="${esc(q.id)}">Remettre à relire</button>`
+    }[q.statut] || '';
+    return `
+      <article class="question" id="q-${esc(q.id)}">
+        <div class="entete-q">
+          ${q.sujet ? `<span class="pastille">${esc(q.sujet)}</span>` : ''}
+          <span class="pastille">${esc(LIB_DIFF[q.difficulte] || q.difficulte)}</span>
+          ${q.type === 'vrai_faux' ? '<span class="pastille">Vrai ou faux</span>' : ''}
+          ${q.modifiee ? '<span class="pastille att">Corrigée</span>' : ''}
+        </div>
+        <div class="enonce">${esc(q.enonce)}</div>
+        <ul class="options">${options}</ul>
+        ${q.explication ? `<div class="explication">${esc(q.explication)}</div>` : ''}
+        <div class="actions-q">${actions}</div>
+      </article>`;
+  }
+
+  async function actionQuestion(action, id, bouton) {
+    if (action === 'corriger') { ouvrirEdition(id); return; }
+    // Trois appels écrits en entier : l'audit du contrat d'API vérifie chaque chemin.
+    const envois = {
+      valider: () => appelApi(`/revision/questions/${id}/valider`, { method: 'POST' }),
+      retirer: () => appelApi(`/revision/questions/${id}/retirer`, { method: 'POST' }),
+      brouillon: () => appelApi(`/revision/questions/${id}/brouillon`, { method: 'POST' })
+    };
+    if (!envois[action]) return;
+    await occuper(bouton, '…', async () => {
+      const r = await lire(envois[action]());
+      if (!r.ok) { message('message-questions', r.donnees.message, 'erreur'); return; }
+      const carte = $(`q-${id}`);
+      if (carte) carte.remove();
+      await rechargerDocument();
+      if (!$('liste-questions').children.length) chargerQuestions();
+      $('actions-lot').hidden = etat.onglet !== 'brouillon' || !etat.compteQuestions.brouillon;
+    });
+  }
+
+  async function toutValider() {
+    const n = etat.compteQuestions.brouillon || 0;
+    if (!(await window.ArdoiseUI.confirmer(`Valider les ${n} question(s) à relire sans les ouvrir une à une ? Vous pourrez toujours en retirer une ensuite.`, { danger: false, libelleValider: 'Tout valider' }))) return;
+    await occuper($('bouton-tout-valider'), 'Validation…', async () => {
+      const r = await lire(appelApi(`/revision/documents/${etat.doc.id}/valider-tout`, { method: 'POST' }));
+      message('message-questions', r.donnees.message, r.ok ? 'succes' : 'erreur');
+      await rechargerDocument();
+      chargerQuestions();
+    });
+  }
+
+  /* --------------------------------------------- Correction d'une question */
+  function ouvrirEdition(id) {
+    const q = etat.questions.find((x) => x.id === id);
+    if (!q) return;
+    etat.edition = q;
+    $('e-enonce').value = q.enonce;
+    $('e-difficulte').value = q.difficulte;
+    $('e-explication').value = q.explication || '';
+    $('e-sujet').innerHTML = '<option value="">(sans sujet)</option>' + etat.sujets.map((s) => `<option value="${esc(s.id)}">${esc(s.titre)}</option>`).join('');
+    $('e-sujet').value = q.sujet_id || '';
+    $('e-options').innerHTML = '';
+    (q.options || []).forEach(ajouterOption);
+    $('bouton-ajouter-option').hidden = q.type === 'vrai_faux';
+    message('message-edition', '');
+    $('voile-question').classList.add('ouvert');
+    $('e-enonce').focus();
+  }
+
+  function ajouterOption(o) {
+    const zone = $('e-options');
+    if (zone.children.length >= 5) return;
+    const div = document.createElement('div');
+    div.className = 'option-edition';
+    div.innerHTML = `
+      <div class="ligne">
+        <label style="display:flex;gap:6px;align-items:center;font-size:0.82rem;"><input type="radio" name="e-juste" ${o && o.juste ? 'checked' : ''} /> Bonne réponse</label>
+        <input type="text" class="o-texte" maxlength="400" placeholder="Texte de l’option" />
+        <button type="button" class="bouton bouton-danger bouton-petit o-retirer" title="Retirer l’option">✕</button>
+      </div>
+      <div class="ligne">
+        <label style="font-size:0.8rem;color:var(--texte-att);">Page</label>
+        <input type="number" class="o-page" min="1" max="${etat.doc.nb_pages}" />
+        <input type="text" class="o-citation" maxlength="400" placeholder="Citation recopiée du cours (obligatoire pour la bonne réponse)" />
+      </div>`;
+    div.querySelector('.o-texte').value = (o && o.texte) || '';
+    div.querySelector('.o-page').value = (o && o.page) || '';
+    div.querySelector('.o-citation').value = (o && o.citation) || '';
+    div.querySelector('.o-retirer').addEventListener('click', () => { if (zone.children.length > 2) div.remove(); });
+    zone.appendChild(div);
+  }
+
+  async function enregistrerEdition() {
+    const q = etat.edition;
+    const options = Array.from($('e-options').children).map((div) => {
+      const page = parseInt(div.querySelector('.o-page').value, 10);
+      const citation = div.querySelector('.o-citation').value.trim();
+      return {
+        texte: div.querySelector('.o-texte').value.trim(),
+        juste: div.querySelector('input[type=radio]').checked,
+        page: Number.isInteger(page) ? page : null,
+        citation: citation || null
+      };
+    });
+    if (!options.some((o) => o.juste)) { message('message-edition', 'Cochez la bonne réponse.', 'erreur'); return; }
+    await occuper($('bouton-enregistrer-edition'), 'Vérification…', async () => {
+      const r = await lire(appelApi(`/revision/questions/${q.id}`, { method: 'PATCH', ...json({
+          enonce: $('e-enonce').value.trim(), difficulte: $('e-difficulte').value, options,
+          explication: $('e-explication').value.trim(), sujet_id: $('e-sujet').value || null
+        }) }));
+      if (!r.ok) { message('message-edition', r.donnees.message, 'erreur'); return; }
+      $('voile-question').classList.remove('ouvert');
+      message('message-questions', r.donnees.message, 'succes');
+      chargerQuestions();
+    });
+  }
+
+  /* ---------------------------------------------------- Lire une page */
+  async function ouvrirPage(numero, citation) {
+    etat.pageOuverte = numero;
+    $('titre-page').textContent = `Page ${numero}`;
+    $('texte-page').innerHTML = '<span class="spinner"></span>Chargement…';
+    $('zone-saisie-page').hidden = true;
+    $('bouton-enregistrer-page').hidden = true;
+    $('bouton-corriger-page').hidden = Boolean(etat.doc.publie_le);
+    message('message-page', '');
+    $('voile-page').classList.add('ouvert');
+    const r = await lire(appelApi(`/revision/documents/${etat.doc.id}/pages/${numero}`));
+    const texte = r.ok ? r.donnees.page.texte : '';
+    $('saisie-page').value = texte;
+    if (!r.ok) { $('texte-page').textContent = r.status === 404 ? 'Cette page n’a pas encore été lue. Vous pouvez recopier son texte.' : r.donnees.message; return; }
+    $('texte-page').innerHTML = surligner(texte, citation);
+    const mark = $('texte-page').querySelector('mark');
+    if (mark) mark.scrollIntoView({ block: 'center' });
+  }
+
+  /** Surligne la citation (ou ses morceaux séparés par « … ») sans tenir compte des espaces ni des retours à la ligne. */
+  function surligner(texte, citation) {
+    let html = esc(texte);
+    if (!citation) return html;
+    const morceaux = citation.split(/\s*(?:…|\.\.\.|\[…\]|\[\.\.\.\])\s*/).map((m) => m.trim()).filter((m) => m.length >= 4);
+    for (const m of morceaux) {
+      const motif = esc(m).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+      try { html = html.replace(new RegExp(motif, 'i'), (x) => `<mark>${x}</mark>`); } catch (e) { /* motif invalide : pas de surlignage */ }
+    }
+    return html;
+  }
+
+  async function enregistrerPage() {
+    const texte = $('saisie-page').value.trim();
+    await occuper($('bouton-enregistrer-page'), 'Enregistrement…', async () => {
+      const r = await lire(appelApi(`/revision/documents/${etat.doc.id}/pages`, { method: 'POST', ...json({ pages: [{ numero: etat.pageOuverte, texte, origine: 'saisie' }] }) }));
+      if (!r.ok) { message('message-page', r.donnees.message, 'erreur'); return; }
+      $('voile-page').classList.remove('ouvert');
+      message('message-pages', `Page ${etat.pageOuverte} enregistrée.`, 'succes');
+      await rechargerDocument();
+    });
+  }
+
+  /* ------------------------------------------------- Reprise de lecture */
+  async function reprendre(fichiers) {
+    message('message-pages', '');
+    const bouton = $('bouton-reprendre');
+    await occuper(bouton, 'Lecture…', async () => {
+      const etapes = Etapes('etapes-reprise', 'barre-reprise', null);
+      etapes.poser(['Ouverture du fichier', 'Lecture des pages manquantes']);
+      $('suivi-reprise').hidden = false;
+      try {
+        etapes.marquer(0, 'en-cours');
+        const fichier = await analyserFichiers(fichiers);
+        if (fichier.nbPages !== etat.doc.nb_pages) {
+          throw new Error(`Ce fichier a ${fichier.nbPages} page(s), le cours en compte ${etat.doc.nb_pages}. Choisissez le même fichier qu’à l’import.`);
+        }
+        etapes.marquer(0, 'fait');
+        etapes.marquer(1, 'en-cours');
+        const deja = new Set([...etat.pagesLues.values()].filter((p) => p.caracteres > 0).map((p) => p.numero));
+        const res = await lirePages(etat.doc.id, fichier, deja, etapes, 1);
+        etapes.marquer(1, res.arret ? 'erreur' : 'fait', `${res.lues} page(s) lue(s)${res.echecs ? ` · ${res.echecs} illisible(s)` : ''}`);
+        etapes.finir();
+        message('message-pages', res.arret || (etat.sujets.length
+          ? 'Lecture terminée. Refaites le découpage si les nouvelles pages apportent des sujets.'
+          : 'Lecture terminée. Lancez maintenant le découpage en sujets.'), res.arret ? 'erreur' : 'succes');
+      } catch (e) {
+        etapes.finir();
+        message('message-pages', e.message, 'erreur');
+      }
+      $('suivi-reprise').hidden = true;
+      $('reprise-fichiers').value = '';
+      await rechargerDocument();
+      rafraichirCompteur();
+    });
+  }
+
+  /* ------------------------------------------- Publier, renommer, supprimer */
+  async function publier() {
+    if (!(await window.ArdoiseUI.confirmer(`Publier « ${etat.doc.titre} » pour ${etat.doc.classe || 'la classe'} ? Les élèves réviseront avec les ${etat.compteQuestions.validee} question(s) validée(s). Les pages ne pourront plus être modifiées tant que le cours est publié.`, { danger: false, libelleValider: 'Publier' }))) return;
+    await occuper($('bouton-publier'), 'Publication…', async () => {
+      const r = await lire(appelApi(`/revision/documents/${etat.doc.id}/publier`, { method: 'POST' }));
+      message('message-document', r.donnees.message, r.ok ? 'succes' : 'erreur');
+      if (r.ok) await rechargerDocument();
+    });
+  }
+
+  async function depublier() {
+    if (!(await window.ArdoiseUI.confirmer('Retirer ce cours de la classe ? Il reste dans vos cours, avec ses questions.', { danger: false, libelleValider: 'Retirer de la classe' }))) return;
+    await occuper($('bouton-depublier'), 'Retrait…', async () => {
+      const r = await lire(appelApi(`/revision/documents/${etat.doc.id}/depublier`, { method: 'POST' }));
+      message('message-document', r.donnees.message, r.ok ? 'succes' : 'erreur');
+      if (r.ok) await rechargerDocument();
+    });
+  }
+
+  async function renommer() {
+    const titre = await window.ArdoiseUI.demander('Nouveau titre du cours', etat.doc.titre);
+    if (!titre || !titre.trim()) return;
+    await occuper($('bouton-renommer'), '…', async () => {
+      const r = await lire(appelApi(`/revision/documents/${etat.doc.id}`, { method: 'PATCH', ...json({ titre: titre.trim() }) }));
+      message('message-document', r.donnees.message, r.ok ? 'succes' : 'erreur');
+      if (r.ok) await rechargerDocument();
+    });
+  }
+
+  async function supprimer() {
+    if (!(await window.ArdoiseUI.confirmer(`Supprimer « ${etat.doc.titre} » et toutes ses questions ? Les chapitres déjà décomptés ce mois ne sont pas rendus.`, { danger: true, libelleValider: 'Supprimer' }))) return;
+    await occuper($('bouton-supprimer'), 'Suppression…', async () => {
+      const r = await lire(appelApi(`/revision/documents/${etat.doc.id}`, { method: 'DELETE' }));
+      if (!r.ok) { message('message-document', r.donnees.message, 'erreur'); return; }
+      retourListe();
+    });
+  }
+
+  function retourListe() {
+    etat.doc = null;
+    history.replaceState(null, '', location.pathname);
+    $('vue-document').hidden = true;
+    $('vue-liste').hidden = false;
+    chargerDocuments();
+  }
+
+  /* ------------------------------------------------------- Événements */
+  $('bouton-ouvrir-import').addEventListener('click', () => {
+    const p = $('panneau-import');
+    p.hidden = !p.hidden;
+    if (!p.hidden) {
+      $('suivi-import').hidden = true;
+      message('message-import', etat.cours.length ? '' : 'Aucun cours ne vous est attribué cette année : la Direction les attribue depuis la page Cours.', 'info');
+      $('bouton-importer').disabled = !etat.cours.length;
+      if ($('filtre-cours').value) $('import-cours').value = $('filtre-cours').value;
+      $('import-titre').focus();
+    }
+  });
+  $('bouton-annuler-import').addEventListener('click', () => { $('panneau-import').hidden = true; });
+  $('bouton-importer').addEventListener('click', importer);
+  $('filtre-cours').addEventListener('change', chargerDocuments);
+  $('import-fichiers').addEventListener('change', (e) => {
+    const f = Array.from(e.target.files || []);
+    $('nom-fichiers').textContent = f.length === 1 ? f[0].name : f.length ? `${f.length} photos` : '';
+  });
+  const depot = $('zone-depot');
+  ['dragenter', 'dragover'].forEach((t) => depot.addEventListener(t, (e) => { e.preventDefault(); depot.classList.add('survol'); }));
+  ['dragleave', 'drop'].forEach((t) => depot.addEventListener(t, (e) => { e.preventDefault(); depot.classList.remove('survol'); }));
+  depot.addEventListener('drop', (e) => {
+    if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+    $('import-fichiers').files = e.dataTransfer.files;
+    $('import-fichiers').dispatchEvent(new Event('change'));
+  });
+
+  $('liste-documents').addEventListener('click', (e) => {
+    const carte = e.target.closest('.doc[data-id]');
+    if (carte) ouvrirDocument(carte.dataset.id);
+  });
+  $('bouton-retour').addEventListener('click', retourListe);
+  $('bouton-renommer').addEventListener('click', renommer);
+  $('bouton-publier').addEventListener('click', publier);
+  $('bouton-depublier').addEventListener('click', depublier);
+  $('bouton-supprimer').addEventListener('click', supprimer);
+  $('bouton-decouper').addEventListener('click', decouper);
+  $('bouton-generer').addEventListener('click', generer);
+  $('bouton-tout-valider').addEventListener('click', toutValider);
+  $('bouton-reprendre').addEventListener('click', () => $('reprise-fichiers').click());
+  $('reprise-fichiers').addEventListener('change', (e) => { if (e.target.files.length) reprendre(e.target.files); });
+
+  $('grille-pages').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-page]');
+    if (b) ouvrirPage(parseInt(b.dataset.page, 10));
+  });
+  $('liste-sujets').addEventListener('click', (e) => {
+    const r = e.target.closest('[data-renommer-sujet]');
+    if (r) { renommerSujet(r.dataset.renommerSujet, r); return; }
+    const x = e.target.closest('[data-retirer-sujet]');
+    if (x) retirerSujet(x.dataset.retirerSujet, x);
+  });
+  document.querySelectorAll('.onglet').forEach((o) => o.addEventListener('click', () => { etat.onglet = o.dataset.statut; chargerQuestions(); }));
+  $('liste-questions').addEventListener('click', (e) => {
+    const c = e.target.closest('[data-citation]');
+    if (c) { e.preventDefault(); ouvrirPage(parseInt(c.dataset.page, 10), c.dataset.texte); return; }
+    const a = e.target.closest('[data-action]');
+    if (a) actionQuestion(a.dataset.action, a.dataset.id, a);
+  });
+
+  $('bouton-fermer-page').addEventListener('click', () => $('voile-page').classList.remove('ouvert'));
+  $('bouton-corriger-page').addEventListener('click', () => {
+    $('zone-saisie-page').hidden = false;
+    $('bouton-enregistrer-page').hidden = false;
+    $('bouton-corriger-page').hidden = true;
+    $('saisie-page').focus();
+  });
+  $('bouton-enregistrer-page').addEventListener('click', enregistrerPage);
+  $('bouton-annuler-edition').addEventListener('click', () => $('voile-question').classList.remove('ouvert'));
+  $('bouton-enregistrer-edition').addEventListener('click', enregistrerEdition);
+  $('bouton-ajouter-option').addEventListener('click', () => ajouterOption(null));
+  ['voile-page', 'voile-question'].forEach((id) => $(id).addEventListener('click', (e) => { if (e.target.id === id) $(id).classList.remove('ouvert'); }));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    ['voile-page', 'voile-question'].forEach((id) => $(id).classList.remove('ouvert'));
+  });
+
+  demarrer();
+  })();
+
+
+  (function gererAccesParRole() {
+    /* ------------------------------------------------------------------
+       CLOISONNEMENT DES ESPACES
+
+       La table « quel rôle ouvre quelle page » n'est plus recopiée ici.
+       Elle vit dans session.js, que cette page charge en tête de <head>.
+
+       Elle l'était : trente copies à la main, plus celle de ui.js, plus
+       celle de la garde des abonnements. Trente occasions de diverger —
+       et c'est très exactement ce qui s'est produit : le rail continuait
+       d'afficher « Abonnements » à des rôles à qui la page était déjà
+       refusée, et l'entrée les menait à un écran qui montrait le rail
+       complet du Directeur.
+
+       Ajouter un écran demain, c'est ajouter une ligne dans session.js.
+       Il n'y a plus d'endroit où oublier de la recopier.
+       ------------------------------------------------------------------ */
+    let utilisateur = null;
+    try { utilisateur = JSON.parse(obtenirDuStockage('ardoise_user') || 'null'); } catch (e) {}
+    const roles = (utilisateur && utilisateur.roles) || [];
+    const acces = window.ArdoiseAcces;
+
+    /* Sans la table — session.js absent, ou une version d'avant ce
+       correctif encore dans le cache du service worker — on ne masque
+       rien : la garde de ui.js et les contrôles de rôle du serveur
+       restent en place, et un rail vide serait une panne, pas une
+       protection. */
+    const autorise = (page) => !acces || acces.peutVoirPage(page, roles);
+
+    document.querySelectorAll('.nav-item[href]').forEach((lien) => {
+      if (autorise(lien.getAttribute('href'))) return;
+      const li = lien.closest('li');
+      if (li) li.style.display = 'none';
+      lien.hidden = true;
+    });
+
+    const pageActuelle = 'revision.html';
+    if (!autorise(pageActuelle)) {
+      const pageDeRepli = acces.pageDeRepli(roles);
+      if (pageDeRepli && pageDeRepli !== pageActuelle) {
+        // `replace` et non `href` : sans quoi « Précédent » rouvre la
+        // page interdite, et la boucle recommence.
+        window.location.replace(pageDeRepli);
+        return; // on quitte cette page, pas la peine d'afficher la barre ici
+      }
+    }
+
+    document.querySelector('.nav-liste').style.visibility = 'visible';
+  })();
+</script>
+
+<script src="theme.js"></script>
+<script src="ui.js"></script>
+<script src="hors-ligne.js"></script>
+<!-- Didacticiel d'installation : bouton d'aide contextuel, partagé par toutes les pages. -->
+<script src="didacticiel.js" data-ecran="Ardoise Révision"></script>
+<script src="mobile.js"></script>
+<script src="notifications-push.js"></script>
+</body>
+</html>

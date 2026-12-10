@@ -165,6 +165,15 @@
     .boite-rev { padding: 18px; }
     .voile-rev { padding: 16px 8px; }
   }
+    .fiche-carte { border:1px solid var(--bordure, #e2e2e2); border-radius:10px; padding:12px 14px; margin-bottom:10px; }
+    .fiche-carte .recto { font-weight:600; margin-bottom:6px; overflow-wrap:anywhere; }
+    .fiche-carte .verso { margin-bottom:6px; overflow-wrap:anywhere; }
+    .fiche-carte .preuve { font-size:.85rem; opacity:.8; overflow-wrap:anywhere; }
+    .fiche-carte .actions-fiche { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .resume-section { margin:14px 0; }
+    .resume-section h3 { font-size:1.05rem; margin:0 0 6px 0; }
+    .resume-section li { margin-bottom:6px; overflow-wrap:anywhere; }
+    .resume-retenir { background:rgba(0,0,0,.03); border-radius:10px; padding:10px 14px; }
 </style>
 <script>
   /* Applique le thème AVANT le premier affichage, pour éviter tout clignotement.
@@ -380,6 +389,55 @@
           <button type="button" class="bouton bouton-secondaire bouton-petit" id="bouton-tout-valider">Tout valider</button>
         </div>
         <div id="liste-questions"></div>
+      </div>
+
+      <div class="carte" id="carte-fiches">
+        <div class="ligne-entete">
+          <div>
+            <h2>Fiches de révision</h2>
+            <p class="aide">Des cartes recto / verso que vos élèves révisent à intervalles espacés. Chaque verso cite sa page du cours.</p>
+          </div>
+          <div class="barre-actions" style="margin:0;">
+            <select id="f-nombre" aria-label="Nombre de fiches">
+              <option value="8">8 fiches</option>
+              <option value="12" selected>12 fiches</option>
+              <option value="20">20 fiches</option>
+            </select>
+            <button type="button" class="bouton bouton-principal bouton-petit" id="bouton-fiches">Écrire des fiches</button>
+          </div>
+        </div>
+        <p class="aide" id="essais-fiches"></p>
+        <div id="message-fiches"></div>
+        <div class="onglets" role="tablist" style="margin-top:12px;">
+          <button type="button" class="onglet-fiche onglet actif" data-fstatut="brouillon">À relire <span id="nf-brouillon"></span></button>
+          <button type="button" class="onglet-fiche onglet" data-fstatut="validee">Validées <span id="nf-validee"></span></button>
+          <button type="button" class="onglet-fiche onglet" data-fstatut="retiree">Retirées <span id="nf-retiree"></span></button>
+        </div>
+        <div class="barre-actions" id="actions-fiches" style="margin-bottom:12px;">
+          <button type="button" class="bouton bouton-secondaire bouton-petit" id="bouton-fiches-valider">Tout valider</button>
+        </div>
+        <div id="liste-fiches"></div>
+      </div>
+
+      <div class="carte" id="carte-resume">
+        <div class="ligne-entete">
+          <div>
+            <h2>Résumé du cours</h2>
+            <p class="aide">Un résumé par cours. Les points prouvés renvoient à leur page ; vos élèves ne le voient qu’une fois validé.</p>
+          </div>
+          <div class="barre-actions" style="margin:0;">
+            <select id="r-longueur" aria-label="Longueur du résumé">
+              <option value="bref">Bref</option>
+              <option value="standard" selected>Standard</option>
+              <option value="detaille">Détaillé</option>
+            </select>
+            <button type="button" class="bouton bouton-principal bouton-petit" id="bouton-resume">Écrire le résumé</button>
+            <button type="button" class="bouton bouton-secondaire bouton-petit" id="bouton-resume-valider" hidden>Valider le résumé</button>
+          </div>
+        </div>
+        <p class="aide" id="essais-resume"></p>
+        <div id="message-resume"></div>
+        <div id="contenu-resume"></div>
       </div>
     </section>
   </main>
@@ -906,6 +964,9 @@
     if (annonce) message('message-document', annonce, 'succes');
     etat.onglet = etat.compteQuestions.brouillon || !etat.compteQuestions.validee ? 'brouillon' : 'validee';
     chargerQuestions();
+    etat.ongletFiche = etat.compteFiches.brouillon || !etat.compteFiches.validee ? 'brouillon' : 'validee';
+    ['message-fiches', 'message-resume'].forEach((z) => message(z, ''));
+    if (etat.doc.statut === 'pret') { chargerFiches(); chargerResume(); }
   }
 
   async function rechargerDocument(id) {
@@ -918,6 +979,8 @@
     etat.doc = r.donnees.document;
     etat.sujets = r.donnees.sujets;
     etat.compteQuestions = r.donnees.questions;
+    etat.compteFiches = r.donnees.fiches || { brouillon: 0, validee: 0, retiree: 0 };
+    etat.resumeInfo = r.donnees.resume || null;
     etat.pagesLues = new Map(r.donnees.pages.map((p) => [p.numero, p]));
     afficherDocument();
     return true;
@@ -978,6 +1041,20 @@
     $('bouton-generer').disabled = g.questions >= g.max.questions;
 
     ['brouillon', 'validee', 'retiree'].forEach((s) => { $(`n-${s}`).textContent = etat.compteQuestions[s] ? `\u00a0(${etat.compteQuestions[s]})` : ''; });
+
+    // Fiches et résumé
+    const nf = etat.compteFiches || {};
+    const pret = d.statut === 'pret';
+    ['brouillon', 'validee', 'retiree'].forEach((s) => { $(`nf-${s}`).textContent = nf[s] ? `\u00a0(${nf[s]})` : ''; });
+    $('carte-fiches').hidden = !pret;
+    $('carte-resume').hidden = !pret;
+    const gf = g.fiches || 0, gr = g.resume || 0;
+    $('essais-fiches').textContent = `${gf}/${g.max.fiches} lots utilisés`;
+    $('bouton-fiches').disabled = gf >= g.max.fiches;
+    $('essais-resume').textContent = `${gr}/${g.max.resume} rédactions utilisées`;
+    $('bouton-resume').textContent = etat.resumeInfo ? 'Réécrire le résumé' : 'Écrire le résumé';
+    $('bouton-resume').disabled = gr >= g.max.resume;
+    $('bouton-resume-valider').hidden = !etat.resumeInfo || etat.resumeInfo.statut === 'valide';
   }
 
   function plagePages(pages) {
@@ -1062,7 +1139,7 @@
   }
 
   async function chargerQuestions() {
-    document.querySelectorAll('.onglet').forEach((o) => o.classList.toggle('actif', o.dataset.statut === etat.onglet));
+    document.querySelectorAll('.onglet[data-statut]').forEach((o) => o.classList.toggle('actif', o.dataset.statut === etat.onglet));
     $('actions-lot').hidden = etat.onglet !== 'brouillon' || !etat.compteQuestions.brouillon;
     const zone = $('liste-questions');
     zone.innerHTML = '<p class="aide"><span class="spinner"></span>Chargement…</p>';
@@ -1322,6 +1399,110 @@
     });
   }
 
+  /* ------------------------------------------------------- Fiches */
+  async function chargerFiches() {
+    const st = etat.ongletFiche || 'brouillon';
+    document.querySelectorAll('.onglet-fiche').forEach((o) => o.classList.toggle('actif', o.dataset.fstatut === st));
+    $('actions-fiches').hidden = st !== 'brouillon' || !(etat.compteFiches && etat.compteFiches.brouillon);
+    const r = await lire(appelApi(`/revision/documents/${etat.doc.id}/fiches?statut=${st}`));
+    if (!r.ok) { message('message-fiches', r.donnees.message, 'erreur'); return; }
+    const l = r.donnees.fiches;
+    $('liste-fiches').innerHTML = l.length ? l.map(carteFiche).join('') : `<p class="aide">${st === 'brouillon' ? 'Aucune fiche à relire.' : st === 'validee' ? 'Aucune fiche validée.' : 'Aucune fiche retirée.'}</p>`;
+  }
+
+  function carteFiche(f) {
+    const actions = [];
+    if (f.statut !== 'validee') actions.push(`<button type="button" class="bouton bouton-principal bouton-petit" data-faction="valider" data-id="${esc(f.id)}">Valider</button>`);
+    if (f.statut !== 'retiree') actions.push(`<button type="button" class="bouton bouton-danger bouton-petit" data-faction="retirer" data-id="${esc(f.id)}">Retirer</button>`);
+    if (f.statut !== 'brouillon') actions.push(`<button type="button" class="bouton bouton-secondaire bouton-petit" data-faction="brouillon" data-id="${esc(f.id)}">Remettre à relire</button>`);
+    return `<div class="fiche-carte">
+      ${f.sujet ? `<span class="pastille">${esc(f.sujet)}</span>` : ''}${f.modifiee ? ' <span class="pastille">corrigée</span>' : ''}
+      <div class="recto">${esc(f.recto)}</div>
+      <div class="verso">${esc(f.verso)}</div>
+      <div class="preuve">p. ${esc(f.page)} — <a href="#" data-fcitation="1" data-page="${esc(f.page)}" data-texte="${esc(f.citation)}">« ${esc(f.citation)} »</a></div>
+      <div class="actions-fiche">${actions.join('')}</div>
+    </div>`;
+  }
+
+  async function genererFiches() {
+    const sujets = Array.from($('q-sujets').querySelectorAll('input:checked')).map((i) => i.value);
+    await occuper($('bouton-fiches'), 'Écriture des fiches…', async () => {
+      message('message-fiches', 'Ardoise écrit les fiches et vérifie chaque citation dans le cours…', 'info');
+      const r = await lire(appelApi(`/revision/documents/${etat.doc.id}/fiches`, { method: 'POST', ...json({ nombre: Number($('f-nombre').value), sujets }) }));
+      if (!r.ok) { message('message-fiches', r.donnees.message, 'erreur'); return; }
+      message('message-fiches', r.donnees.message + (r.donnees.ecartees ? ` ${r.donnees.ecartees} fiche(s) écartée(s) faute de preuve.` : ''), r.donnees.creees ? 'succes' : 'info');
+      await rechargerDocument();
+      etat.ongletFiche = 'brouillon';
+      await chargerFiches();
+    });
+  }
+
+  async function actionFiche(action, id, bouton) {
+    await occuper(bouton, '…', async () => {
+      const appels = {
+        valider: () => appelApi(`/revision/fiches/${id}/valider`, { method: 'POST' }),
+        retirer: () => appelApi(`/revision/fiches/${id}/retirer`, { method: 'POST' }),
+        brouillon: () => appelApi(`/revision/fiches/${id}/brouillon`, { method: 'POST' })
+      };
+      if (!appels[action]) return;
+      const r = await lire(appels[action]());
+      if (!r.ok) { message('message-fiches', r.donnees.message, 'erreur'); return; }
+      message('message-fiches', '');
+      await rechargerDocument();
+      await chargerFiches();
+    });
+  }
+
+  async function validerToutesFiches() {
+    await occuper($('bouton-fiches-valider'), 'Validation…', async () => {
+      const r = await lire(appelApi(`/revision/documents/${etat.doc.id}/fiches/valider-tout`, { method: 'POST' }));
+      if (!r.ok) { message('message-fiches', r.donnees.message, 'erreur'); return; }
+      message('message-fiches', r.donnees.message, 'succes');
+      await rechargerDocument();
+      etat.ongletFiche = 'validee';
+      await chargerFiches();
+    });
+  }
+
+  /* ------------------------------------------------------- Résumé */
+  function afficherResume(resume) {
+    if (!resume || !resume.contenu) { $('contenu-resume').innerHTML = '<p class="aide">Pas encore de résumé pour ce cours.</p>'; return; }
+    const c = resume.contenu;
+    const point = (p) => `<li>${esc(p.texte)}${p.citation ? ` <a href="#" data-fcitation="1" data-page="${esc(p.page)}" data-texte="${esc(p.citation)}" class="pastille">p. ${esc(p.page)}</a>` : ''}</li>`;
+    $('contenu-resume').innerHTML = `
+      <p><span class="pastille ${resume.statut === 'valide' ? 'ok' : ''}">${resume.statut === 'valide' ? 'Validé' : 'À relire'}</span></p>
+      ${c.introduction ? `<p>${esc(c.introduction)}</p>` : ''}
+      ${c.sections.map((s) => `<div class="resume-section"><h3>${esc(s.titre)}</h3><ul>${s.points.map(point).join('')}</ul></div>`).join('')}
+      ${c.a_retenir && c.a_retenir.length ? `<div class="resume-retenir"><strong>À retenir</strong><ul>${c.a_retenir.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}`;
+  }
+
+  async function chargerResume() {
+    const r = await lire(appelApi(`/revision/documents/${etat.doc.id}/resume`));
+    if (!r.ok) { message('message-resume', r.donnees.message, 'erreur'); return; }
+    afficherResume(r.donnees.resume);
+  }
+
+  async function genererResume() {
+    await occuper($('bouton-resume'), 'Rédaction…', async () => {
+      message('message-resume', 'Ardoise rédige le résumé et vérifie les citations…', 'info');
+      const r = await lire(appelApi(`/revision/documents/${etat.doc.id}/resume`, { method: 'POST', ...json({ longueur: $('r-longueur').value }) }));
+      if (!r.ok) { message('message-resume', r.donnees.message, 'erreur'); return; }
+      message('message-resume', r.donnees.message, 'succes');
+      await rechargerDocument();
+      afficherResume(r.donnees.resume);
+    });
+  }
+
+  async function validerLeResume() {
+    await occuper($('bouton-resume-valider'), 'Validation…', async () => {
+      const r = await lire(appelApi(`/revision/documents/${etat.doc.id}/resume/valider`, { method: 'POST' }));
+      if (!r.ok) { message('message-resume', r.donnees.message, 'erreur'); return; }
+      message('message-resume', r.donnees.message, 'succes');
+      await rechargerDocument();
+      await chargerResume();
+    });
+  }
+
   function retourListe() {
     etat.doc = null;
     history.replaceState(null, '', location.pathname);
@@ -1370,6 +1551,17 @@
   $('bouton-decouper').addEventListener('click', decouper);
   $('bouton-generer').addEventListener('click', generer);
   $('bouton-tout-valider').addEventListener('click', toutValider);
+  $('bouton-fiches').addEventListener('click', genererFiches);
+  $('bouton-fiches-valider').addEventListener('click', validerToutesFiches);
+  $('bouton-resume').addEventListener('click', genererResume);
+  $('bouton-resume-valider').addEventListener('click', validerLeResume);
+  document.querySelectorAll('.onglet-fiche').forEach((o) => o.addEventListener('click', () => { etat.ongletFiche = o.dataset.fstatut; chargerFiches(); }));
+  ['liste-fiches', 'contenu-resume'].forEach((zone) => $(zone).addEventListener('click', (e) => {
+    const c = e.target.closest('[data-fcitation]');
+    if (c) { e.preventDefault(); ouvrirPage(parseInt(c.dataset.page, 10), c.dataset.texte); return; }
+    const a = e.target.closest('[data-faction]');
+    if (a) actionFiche(a.dataset.faction, a.dataset.id, a);
+  }));
   $('bouton-reprendre').addEventListener('click', () => $('reprise-fichiers').click());
   $('reprise-fichiers').addEventListener('change', (e) => { if (e.target.files.length) reprendre(e.target.files); });
 
@@ -1383,7 +1575,7 @@
     const x = e.target.closest('[data-retirer-sujet]');
     if (x) retirerSujet(x.dataset.retirerSujet, x);
   });
-  document.querySelectorAll('.onglet').forEach((o) => o.addEventListener('click', () => { etat.onglet = o.dataset.statut; chargerQuestions(); }));
+  document.querySelectorAll('.onglet[data-statut]').forEach((o) => o.addEventListener('click', () => { etat.onglet = o.dataset.statut; chargerQuestions(); }));
   $('liste-questions').addEventListener('click', (e) => {
     const c = e.target.closest('[data-citation]');
     if (c) { e.preventDefault(); ouvrirPage(parseInt(c.dataset.page, 10), c.dataset.texte); return; }

@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<!--
+  ARDOISE RÉVISION — PORTAIL DE L'APPRENANT
+  ---------------------------------------------------------------------
+  Page autonome : son propre jeton (`ardoise_reviser_jeton`), AUCUN partage
+  de session avec les écoles. Deux portes d'entrée :
+
+    · l'ÉLÈVE d'une école qui a le module : code de l'école, matricule et
+      code d'accès (ceux du bulletin). Il révise les cours que ses
+      enseignants ont publiés pour sa classe — rien à payer ;
+    · le COMPTE PERSONNEL : n'importe qui, sans école. Il importe ses
+      propres cours (PDF ou photos), l'IA les prépare (sujets, questions,
+      fiches, résumé, chaque réponse citant sa page), et il paie son
+      abonnement par dépôt Mobile Money.
+
+  Écrans (routage par l'ancre) : #/accueil, #/cours, #/cours/<id>,
+  #/quiz, #/fiches, #/resume/<id>, #/lire/<id>/<page>, #/progres,
+  #/abonnement, #/importer, #/preparer/<id>.
+
+  Le texte des pages est servi tel quel (pas de PDF stocké) : léger en
+  données mobiles. Voir docs/REVISION.md côté serveur.
+-->
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Ardoise Révision — révise avec ton cours</title>
+<meta name="description" content="Ardoise Révision : quiz corrigés, fiches et résumés tirés de ton propre cours, chaque réponse avec la page qui la prouve." />
+<meta name="theme-color" content="#1F2B24" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="icone-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="icone-ios-180.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://scolaire-saas-backend.onrender.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+  :root {
+    --ardoise: #1F2B24; --ardoise-2: #2B3A31; --craie: #F6F2E7; --craie-2: #FBF9F3;
+    --ocre: #C98A3E; --ocre-dark: #A96F2E; --encre: #3C5A62;
+    --rouge: #B23A2E; --rouge-pale: #F6E3E0; --vert: #4C7A5A; --vert-pale: #E3EEE6;
+    --texte: #1F2B24; --texte-att: #6B7269; --bordure: #E4DFCF;
+    --titres: 'Fraunces', Georgia, serif; --corps: 'Inter', system-ui, -apple-system, sans-serif;
+    --rayon: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: var(--corps); color: var(--texte); background: var(--craie); line-height: 1.5; -webkit-text-size-adjust: 100%; }
+  [hidden] { display: none !important; }
+  h1, h2, h3 { font-family: var(--titres); font-weight: 600; line-height: 1.2; margin: 0 0 .4em; }
+  h1 { font-size: 1.7rem; } h2 { font-size: 1.3rem; } h3 { font-size: 1.05rem; }
+  p { margin: 0 0 .8em; }
+  a { color: var(--encre); }
+  button, input, select { font: inherit; }
+
+  /* ---------- en-tête et navigation */
+  .entete { background: var(--ardoise); color: var(--craie); padding: 12px 18px; padding-top: max(12px, env(safe-area-inset-top)); display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 20; }
+  .marque { font-family: var(--titres); font-size: 1.15rem; font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
+  .marque span { color: var(--ocre); }
+  .qui { font-size: .85rem; opacity: .85; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .bouton-menu { background: transparent; color: var(--craie); border: 1px solid rgba(246,242,231,.35); border-radius: 10px; padding: 6px 10px; cursor: pointer; }
+  .menu { position: absolute; right: 14px; top: 56px; background: #fff; color: var(--texte); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18); min-width: 210px; overflow: hidden; z-index: 30; }
+  .menu button { display: block; width: 100%; text-align: left; padding: 12px 16px; background: none; border: 0; cursor: pointer; }
+  .menu button:hover { background: var(--craie-2); }
+  .onglets { display: flex; background: #fff; border-bottom: 1px solid var(--bordure); position: sticky; top: 56px; z-index: 10; }
+  .onglets a { flex: 1; text-align: center; padding: 12px 4px; text-decoration: none; color: var(--texte-att); font-weight: 600; font-size: .9rem; border-bottom: 3px solid transparent; }
+  .onglets a.actif { color: var(--texte); border-bottom-color: var(--ocre); }
+  @media (max-width: 640px) {
+    .onglets { position: fixed; top: auto; bottom: 0; left: 0; right: 0; border-top: 1px solid var(--bordure); border-bottom: 0; padding-bottom: env(safe-area-inset-bottom); }
+    .onglets a { border-bottom: 0; border-top: 3px solid transparent; }
+    .onglets a.actif { border-top-color: var(--ocre); }
+    main { padding-bottom: 86px !important; }
+  }
+
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 40px; }
+  .carte { background: #fff; border: 1px solid var(--bordure); border-radius: var(--rayon); padding: 18px; margin-bottom: 14px; }
+  .carte.sombre { background: var(--ardoise); color: var(--craie); border-color: var(--ardoise); }
+  .grille { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .ligne { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .entre { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .discret { color: var(--texte-att); font-size: .9rem; }
+  .petit { font-size: .82rem; }
+
+  .bouton { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 10px; padding: 11px 16px; font-weight: 600; cursor: pointer; background: var(--ardoise); color: var(--craie); text-decoration: none; min-height: 44px; }
+  .bouton.ocre { background: var(--ocre); color: #fff; }
+  .bouton.clair { background: var(--craie-2); color: var(--texte); border: 1px solid var(--bordure); }
+  .bouton.danger { background: var(--rouge); color: #fff; }
+  .bouton.plein { width: 100%; }
+  .bouton:disabled { opacity: .55; cursor: wait; }
+  .pastille { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .78rem; font-weight: 600; background: var(--craie); color: var(--texte-att); border: 1px solid var(--bordure); }
+  .pastille.maitrise { background: var(--vert-pale); color: var(--vert); border-color: transparent; }
+  .pastille.en_cours { background: #F5EAD7; color: var(--ocre-dark); border-color: transparent; }
+  .pastille.a_revoir { background: var(--rouge-pale); color: var(--rouge); border-color: transparent; }
+
+  label { display: block; font-weight: 600; font-size: .9rem; margin: 12px 0 5px; }
+  input[type=text], input[type=tel], input[type=password], input[type=email], select { width: 100%; padding: 11px 12px; border: 1px solid var(--bordure); border-radius: 10px; background: #fff; min-height: 44px; }
+  input:focus, select:focus, button:focus-visible { outline: 3px solid rgba(201,138,62,.45); outline-offset: 1px; }
+  .case { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; }
+  .case input { margin-top: 4px; }
+  .message { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: .92rem; }
+  .message.erreur { background: var(--rouge-pale); color: var(--rouge); }
+  .message.ok { background: var(--vert-pale); color: var(--vert); }
+  .message.info { background: var(--craie-2); color: var(--texte); border: 1px solid var(--bordure); }
+
+  /* ---------- entrée */
+  .accroche { text-align: center; padding: 18px 6px 8px; }
+  .accroche h1 { font-size: 1.9rem; }
+  .bascule { display: flex; background: var(--craie-2); border: 1px solid var(--bordure); border-radius: 12px; padding: 4px; margin-bottom: 16px; }
+  .bascule button { flex: 1; border: 0; background: none; padding: 10px 6px; border-radius: 9px; font-weight: 600; cursor: pointer; color: var(--texte-att); }
+  .bascule button.actif { background: #fff; color: var(--texte); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .formule { border: 1px solid var(--bordure); border-radius: 12px; padding: 14px; background: #fff; }
+  .formule .prix { font-family: var(--titres); font-size: 1.5rem; }
+  .formule.choisie { border-color: var(--ocre); box-shadow: 0 0 0 2px rgba(201,138,62,.25); }
+
+  /* ---------- accueil */
+  .serie { display: flex; align-items: center; gap: 14px; }
+  .serie .nombre { font-family: var(--titres); font-size: 2.4rem; line-height: 1; color: var(--ocre); }
+  .chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-top: 12px; }
+  .chiffres div { background: rgba(246,242,231,.08); border-radius: 10px; padding: 8px 4px; }
+  .chiffres strong { display: block; font-size: 1.25rem; }
+  .plan button { display: block; width: 100%; text-align: left; background: var(--craie-2); border: 1px solid var(--bordure); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; }
+  .plan button strong { display: block; }
+  .barre { height: 8px; background: var(--craie); border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
+  .barre > div { height: 100%; background: var(--vert); border-radius: 99px; }
+  .cours-carte { cursor: pointer; }
+  .cours-carte:hover { border-color: var(--ocre); }
+
+  /* ---------- quiz */
+  .option { display: block; width: 100%; text-align: left; padding: 13px 14px; margin: 8px 0; border: 2px solid var(--bordure); background: #fff; border-radius: 12px; cursor: pointer; font-size: 1rem; }
+  .option:hover:not(:disabled) { border-color: var(--ocre); }
+  .option.juste { border-color: var(--vert); background: var(--vert-pale); }
+  .option.fausse { border-color: var(--rouge); background: var(--rouge-pale); }
+  .option:disabled { cursor: default; }
+  .preuve { border-left: 4px solid var(--ocre); background: var(--craie-2); padding: 10px 12px; border-radius: 0 10px 10px 0; margin: 10px 0; font-size: .95rem; }
+  .preuve a { font-weight: 600; }
+  .verdict { font-family: var(--titres); font-size: 1.2rem; margin: 10px 0 4px; }
+  .verdict.juste { color: var(--vert); } .verdict.fausse { color: var(--rouge); }
+  .progression { height: 6px; background: var(--bordure); border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+  .progression > div { height: 100%; background: var(--ocre); transition: width .3s; }
+
+  /* ---------- fiches */
+  .fiche { min-height: 200px; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 1.15rem; }
+  .fiche .recto { font-family: var(--titres); font-size: 1.3rem; }
+  .notes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+  .notes button { padding: 10px 2px; border-radius: 10px; border: 1px solid var(--bordure); background: #fff; font-weight: 600; cursor: pointer; font-size: .85rem; min-height: 44px; }
+  .notes .n1 { color: var(--rouge); } .notes .n2 { color: var(--ocre-dark); } .notes .n3 { color: var(--vert); } .notes .n4 { color: var(--encre); }
+
+  /* ---------- lecture, résumé, progrès */
+  .page-texte { white-space: pre-wrap; font-size: 1rem; line-height: 1.65; overflow-wrap: anywhere; }
+  mark { background: #F7DFB5; padding: 0 2px; border-radius: 3px; }
+  .resume-point { margin: 6px 0 6px 0; padding-left: 14px; border-left: 2px solid var(--bordure); }
+  .semaine { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 120px; }
+  .semaine div { background: var(--ocre); border-radius: 6px 6px 0 0; min-height: 3px; }
+  .jours { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; font-size: .75rem; color: var(--texte-att); margin-top: 4px; }
+  .sujet-ligne { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--bordure); }
+  .sujet-ligne:last-child { border-bottom: 0; }
+
+  /* ---------- import */
+  .etapes { list-style: none; padding: 0; margin: 12px 0 0; }
+  .etapes li { padding: 6px 0 6px 28px; position: relative; color: var(--texte-att); }
+  .etapes li::before { content: ''; position: absolute; left: 4px; top: 11px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--bordure); }
+  .etapes li.en-cours { color: var(--texte); font-weight: 600; }
+  .etapes li.en-cours::before { border-color: var(--ocre); background: var(--ocre); }
+  .etapes li.fait { color: var(--vert); }
+  .etapes li.fait::before { border-color: var(--vert); background: var(--vert); }
+  .etapes li.erreur { color: var(--rouge); }
+  .etapes li.erreur::before { border-color: var(--rouge); background: var(--rouge); }
+
+  .voile { position: fixed; inset: 0; background: rgba(20,28,24,.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .voile .carte { max-width: 420px; width: 100%; margin: 0; }
+  .chargement { text-align: center; padding: 40px 10px; color: var(--texte-att); }
+  .vide { text-align: center; padding: 26px 10px; color: var(--texte-att); }
+</style>
+</head>
+<body>
+
+<header class="entete">
+  <div class="marque">Ardoise <span>Révision</span></div>
+  <div class="ligne" style="min-width:0; flex-wrap:nowrap;">
+    <div class="qui" id="qui"></div>
+    <button class="bouton-menu" id="bouton-menu" hidden aria-haspopup="true" aria-expanded="false">Menu</button>
+  </div>
+  <div class="menu" id="menu" hidden>
+    <button data-aller="#/abonnement" id="menu-abonnement" hidden>Mon abonnement</button>
+    <button data-aller="#/importer" id="menu-importer" hidden>Importer un cours</button>
+    <button id="menu-deconnexion">Se déconnecter</button>
+  </div>
+</header>
+
+<nav class="onglets" id="onglets" hidden>
+  <a href="#/accueil" data-onglet="accueil">Accueil</a>
+  <a href="#/cours" data-onglet="cours">Cours</a>
+  <a href="#/fiches" data-onglet="fiches">Fiches</a>
+  <a href="#/progres" data-onglet="progres">Progrès</a>
+</nav>
+
+<main id="ecran"><div class="chargement">Chargement…</div></main>
+
+<div class="voile" id="voile" hidden>
+  <div class="carte">
+    <h3 id="voile-titre"></h3>
+    <p id="voile-texte" class="discret"></p>
+    <div class="ligne" style="justify-content:flex-end;">
+      <button class="bouton clair" id="voile-non">Annuler</button>
+      <button class="bouton danger" id="voile-oui">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const API = (window.API_BASE_URL || 'https://scolaire-saas-backend.onrender.com').replace(/\/+$/, '');
+  const CLE_JETON = 'ardoise_reviser_jeton';
+  const CLE_PROFIL = 'ardoise_reviser_profil';
+  const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+  const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const TEXTE_MIN_PAGE = 30;
+  const LOT_PAGES = 20;
+  const COTE_IMAGE = 1600;
+  const IMAGE_MAX = 1500000;
+  const TAILLE_MAX_MO = 10;
+  const LIBELLES_MAITRISE = { maitrise: 'Maîtrisé', en_cours: 'En cours', a_revoir: 'À revoir', a_decouvrir: 'À découvrir' };
+
+  const $ = (id) => document.getElementById(id);
+  const ecran = $('ecran');
+  const etat = { jeton: null, profil: null, quiz: null, fiches: null, coursCache: new Map(), entree: 'eleve', compteMode: 'connexion' };
+
+  /* ======================================================== OUTILS */
+
+  function lireStockage(cle) { try { return localStorage.getItem(cle); } catch (e) { return null; } }
+  function ecrireStockage(cle, v) { try { if (v === null) localStorage.removeItem(cle); else localStorage.setItem(cle, v); } catch (e) { /* stockage indisponible */ } }
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  async function api(chemin, options = {}) {
+    const entetes = { 'Content-Type': 'application/json' };
+    if (etat.jeton) entetes.Authorization = `Bearer ${etat.jeton}`;
+    let r;
+    try {
+      r = await fetch(API + '/reviser' + chemin, {
+        method: options.method || 'GET',
+        headers: entetes,
+        body: options.corps !== undefined ? JSON.stringify(options.corps) : undefined
+      });
+    } catch (e) {
+      return { ok: false, status: 0, d: { message: 'Connexion impossible. Vérifiez votre connexion Internet et réessayez.' } };
+    }
+    let d = {};
+    try { d = await r.json(); } catch (e) { d = {}; }
+    if (!d.message && !r.ok) d.message = r.status === 429 ? 'Trop de tentatives. Patientez quelques minutes.' : 'Le service ne répond pas comme prévu. Réessayez.';
+    if (r.status === 401 && etat.jeton) {
+      deconnecterLocal(d.message || 'Session expirée. Reconnectez-vous.');
+    }
+    return { ok: r.ok, status: r.status, d };
+  }
+
+  function message(zone, texte, type = 'erreur') {
+    const el = typeof zone === 'string' ? $(zone) : zone;
+    if (!el) return;
+    if (!texte) { el.innerHTML = ''; return; }
+    el.innerHTML = `<div class="message ${type}" role="${type === 'erreur' ? 'alert' : 'status'}">${esc(texte)}</div>`;
+  }
+
+  async function occuper(bouton, libelle, travail) {
+    const avant = bouton.textContent;
+    bouton.disabled = true;
+    bouton.textContent = libelle;
+    try { return await travail(); } finally { bouton.disabled = false; bouton.textContent = avant; }
+  }
+
+  function confirmer(titre, texte, libelleOui = 'Confirmer') {
+    return new Promise((resolve) => {
+      $('voile-titre').textContent = titre;
+      $('voile-texte').textContent = texte;
+      $('voile-oui').textContent = libelleOui;
+      $('voile').hidden = false;
+      const fin = (v) => { $('voile').hidden = true; $('voile-oui').onclick = null; $('voile-non').onclick = null; resolve(v); };
+      $('voile-oui').onclick = () => fin(true);
+      $('voile-non').onclick = () => fin(false);
+    });
+  }
+
+  function chargement(texte = 'Chargement…') { ecran.innerHTML = `<div class="chargement">${esc(texte)}</div>`; }
+  function erreurEcran(texte) {
+    ecran.innerHTML = `<div class="carte"><p>${esc(texte)}</p><button class="bouton" id="reessayer">Réessayer</button></div>`;
+    $('reessayer').addEventListener('click', router);
+  }
+  function aller(ancre) { if (location.hash === ancre) router(); else location.hash = ancre; }
+  function dateCourte(j) {
+    const d = new Date(`${j}T12:00:00`);
+    return d.toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '');
+  }
+  function montant(v, devise) { return `${Number(v).toFixed(2).replace('.00', '')} ${devise === 'USD' ? '$' : devise}`; }
+  const estCompte = () => etat.profil && etat.profil.type === 'compte';
+
+  /* ======================================================== SESSION */
+
+  function ouvrirSession(jeton, profil) {
+    etat.jeton = jeton;
+    etat.profil = profil;
+    ecrireStockage(CLE_JETON, jeton);
+    ecrireStockage(CLE_PROFIL, JSON.stringify(profil));
+    habiller();
+  }
+
+  function deconnecterLocal(raison) {
+    if (estCompte()) { etat.entree = 'compte'; etat.compteMode = 'connexion'; }
+    etat.quiz = null;
+    etat.fiches = null;
+    etat.coursCache.clear();
+    etat.jeton = null;
+    etat.profil = null;
+    ecrireStockage(CLE_JETON, null);
+    ecrireStockage(CLE_PROFIL, null);
+    habiller();
+    etat.raisonSortie = raison || null;
+    if (location.hash !== '#/entree') location.hash = '#/entree'; else router();
+  }
+
+  async function deconnecter() {
+    fermerMenu();
+    if (etat.jeton) await api('/deconnexion', { method: 'POST' });
+    deconnecterLocal();
+  }
+
+  function habiller() {
+    const connecte = Boolean(etat.jeton);
+    $('onglets').hidden = !connecte;
+    $('bouton-menu').hidden = !connecte;
+    $('menu-abonnement').hidden = !estCompte();
+    $('menu-importer').hidden = !estCompte();
+    const p = etat.profil;
+    $('qui').textContent = !p ? '' : p.type === 'eleve'
+      ? `${p.prenom || ''} · ${p.classe || ''}`.trim()
+      : `${p.prenom || ''}`;
+  }
+
+  function fermerMenu() { $('menu').hidden = true; $('bouton-menu').setAttribute('aria-expanded', 'false'); }
+
+  /* ======================================================== ROUTAGE */
+
+  async function router() {
+    fermerMenu();
+    const morceaux = (location.hash || '#/accueil').split('?')[0].replace(/^#\/?/, '').split('/');
+    const page = morceaux[0] || 'accueil';
+    if (!etat.jeton) { if (page !== 'entree') { location.hash = '#/entree'; return; } return ecranEntree(); }
+    if (page === 'entree') { location.hash = '#/accueil'; return; }
+    document.querySelectorAll('.onglets a').forEach((a) => a.classList.toggle('actif', a.dataset.onglet === page));
+    window.scrollTo(0, 0);
+    switch (page) {
+      case 'accueil': return ecranAccueil();
+      case 'cours': return morceaux[1] ? ecranCours(morceaux[1]) : ecranListeCours();
+      case 'quiz': return ecranQuiz();
+      case 'fiches': return ecranFiches(morceaux[1] || null);
+      case 'resume': return ecranResume(morceaux[1]);
+      case 'lire': return ecranLire(morceaux[1], Number(morceaux[2]) || null);
+      case 'progres': return ecranProgres();
+      case 'abonnement': return estCompte() ? ecranAbonnement() : aller('#/accueil');
+      case 'importer': return estCompte() ? ecranImporter() : aller('#/accueil');
+      case 'preparer': return estCompte() ? ecranPreparer(morceaux[1]) : aller('#/accueil');
+      default: return aller('#/accueil');
+    }
+  }
+
+  /* ======================================================== ENTRÉE */
+
+  async function ecranEntree() {
+    ecran.innerHTML = `
+      <div class="accroche">
+        <h1>Révise avec <em>ton</em> cours.</h1>
+        <p class="discret">Quiz corrigés, fiches et résumés tirés de ton cours. Chaque réponse montre la page qui la prouve.</p>
+      </div>
+      ${etat.raisonSortie ? `<div class="message info">${esc(etat.raisonSortie)}</div>` : ''}
+      <div class="bascule" role="tablist">
+        <button id="b-eleve" role="tab">Élève d'une école</button>
+        <button id="b-compte" role="tab">Compte personnel</button>
+      </div>
+      <section class="carte" id="entree-eleve">
+        <h2>Ton école a Ardoise</h2>
+        <p class="discret petit">Utilise le code de ton école, ton matricule et ton code d'accès (ceux de ton bulletin). Ton école paie : tu n'as rien à payer.</p>
+        <form id="form-eleve" novalidate>
+          <label for="e-ecole">Code de l'école</label>
+          <input type="text" id="e-ecole" autocomplete="organization" autocapitalize="characters" required />
+          <label for="e-matricule">Matricule</label>
+          <input type="text" id="e-matricule" autocomplete="username" autocapitalize="characters" required />
+          <label for="e-code">Code d'accès</label>
+          <input type="password" id="e-code" autocomplete="current-password" autocapitalize="characters" required />
+          <div style="margin-top:16px;"><button class="bouton ocre plein" id="b-entrer-eleve" type="submit">Commencer à réviser</button></div>
+          <div id="m-eleve"></div>
+        </form>
+      </section>
+      <section id="entree-compte" hidden>
+        <div class="carte">
+          <div class="bascule" style="margin-bottom:6px;">
+            <button id="b-connexion">J'ai un compte</button>
+            <button id="b-inscription">Créer mon compte</button>
+          </div>
+          <form id="form-connexion" novalidate>
+            <label for="c-tel">Numéro de téléphone</label>
+            <input type="tel" id="c-tel" autocomplete="tel" placeholder="0812345678" required />
+            <label for="c-mdp">Mot de passe</label>
+            <input type="password" id="c-mdp" autocomplete="current-password" required />
+            <div style="margin-top:16px;"><button class="bouton ocre plein" id="b-connecter" type="submit">Se connecter</button></div>
+            <div id="m-connexion"></div>
+          </form>
+          <form id="form-inscription" novalidate hidden>
+            <p class="discret petit">Sans école : importe tes cours (PDF ou photos) et révise. Les 2 premiers chapitres du mois sont gratuits.</p>
+            <label for="i-prenom">Prénom</label>
+            <input type="text" id="i-prenom" autocomplete="given-name" required />
+            <label for="i-nom">Nom <span class="discret">(facultatif)</span></label>
+            <input type="text" id="i-nom" autocomplete="family-name" />
+            <label for="i-tel">Numéro de téléphone</label>
+            <input type="tel" id="i-tel" autocomplete="tel" placeholder="0812345678" required />
+            <label for="i-niveau">Niveau</label>
+            <select id="i-niveau">
+              <option value="">— Choisir —</option>
+              <option>Primaire</option><option>Secondaire (humanités)</option><option>Préparation à l'Exetat</option>
+              <option>Université</option><option>Formation professionnelle</option><option>Autre</option>
+            </select>
+            <label for="i-mdp">Mot de passe <span class="discret">(8 caractères au moins)</span></label>
+            <input type="password" id="i-mdp" autocomplete="new-password" minlength="8" required />
+            <label class="case"><input type="checkbox" id="i-conditions" /> <span>J'accepte les conditions d'utilisation d'Ardoise. Mes données servent seulement à ma révision ; mon nom n'est jamais envoyé à l'IA.</span></label>
+            <div style="margin-top:16px;"><button class="bouton ocre plein" id="b-inscrire" type="submit">Créer mon compte</button></div>
+            <div id="m-inscription"></div>
+          </form>
+        </div>
+        <div class="carte">
+          <h3>Les formules</h3>
+          <div id="formules-publiques" class="grille"><div class="discret">Chargement…</div></div>
+        </div>
+      </section>`;
+    etat.raisonSortie = null;
+
+    const choisirEntree = (q) => {
+      etat.entree = q;
+      $('b-eleve').classList.toggle('actif', q === 'eleve');
+      $('b-compte').classList.toggle('actif', q === 'compte');
+      $('entree-eleve').hidden = q !== 'eleve';
+      $('entree-compte').hidden = q !== 'compte';
+      if (q === 'compte') chargerFormulesPubliques();
+    };
+    const choisirMode = (m) => {
+      etat.compteMode = m;
+      $('b-connexion').classList.toggle('actif', m === 'connexion');
+      $('b-inscription').classList.toggle('actif', m === 'inscription');
+      $('form-connexion').hidden = m !== 'connexion';
+      $('form-inscription').hidden = m !== 'inscription';
+    };
+    $('b-eleve').addEventListener('click', () => choisirEntree('eleve'));
+    $('b-compte').addEventListener('click', () => choisirEntree('compte'));
+    $('b-connexion').addEventListener('click', () => choisirMode('connexion'));
+    $('b-inscription').addEventListener('click', () => choisirMode('inscription'));
+    choisirEntree(etat.entree);
+    choisirMode(etat.compteMode);
+
+    $('form-eleve').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      message('m-eleve', '');
+      const corps = { code_ecole: $('e-ecole').value.trim(), matricule: $('e-matricule').value.trim(), code_acces: $('e-code').value.trim() };
+      if (!corps.code_ecole || !corps.matricule || !corps.code_acces) { message('m-eleve', 'Remplis les trois champs.'); return; }
+      await occuper($('b-entrer-eleve'), 'Connexion…', async () => {
+        const r = await api('/connexion-eleve', { method: 'POST', corps });
+        if (!r.ok) { message('m-eleve', r.d.message); return; }
+        ouvrirSession(r.d.jeton, r.d.apprenant);
+        aller('#/accueil');
+      });
+    });
+    $('form-connexion').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      message('m-connexion', '');
+      const corps = { telephone: $('c-tel').value.trim(), mot_de_passe: $('c-mdp').value };
+      if (!corps.telephone || !corps.mot_de_passe) { message('m-connexion', 'Numéro et mot de passe requis.'); return; }
+      await occuper($('b-connecter'), 'Connexion…', async () => {
+        const r = await api('/connexion', { method: 'POST', corps });
+        if (!r.ok) { message('m-connexion', r.d.message); return; }
+        ouvrirSession(r.d.jeton, r.d.apprenant);
+        aller('#/accueil');
+      });
+    });
+    $('form-inscription').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      message('m-inscription', '');
+      const corps = {
+        prenom: $('i-prenom').value.trim(), nom: $('i-nom').value.trim(), telephone: $('i-tel').value.trim(),
+        niveau: $('i-niveau').value, mot_de_passe: $('i-mdp').value, accepte_conditions: $('i-conditions').checked
+      };
+      if (!corps.prenom || !corps.telephone) { message('m-inscription', 'Prénom et numéro de téléphone requis.'); return; }
+      if (corps.mot_de_passe.length < 8) { message('m-inscription', 'Le mot de passe doit compter au moins 8 caractères.'); return; }
+      if (!corps.accepte_conditions) { message('m-inscription', 'Accepte les conditions pour créer ton compte.'); return; }
+      await occuper($('b-inscrire'), 'Création…', async () => {
+        const r = await api('/inscription', { method: 'POST', corps });
+        if (!r.ok) { message('m-inscription', r.d.message); return; }
+        ouvrirSession(r.d.jeton, r.d.apprenant);
+        aller('#/importer');
+      });
+    });
+  }
+
+  async function chargerFormulesPubliques() {
+    const zone = $('formules-publiques');
+    if (!zone || zone.dataset.charge) return;
+    const r = await api('/formules');
+    if (!r.ok) { zone.innerHTML = `<div class="discret">${esc(r.d.message)}</div>`; return; }
+    zone.dataset.charge = '1';
+    zone.innerHTML = r.d.formules.map(carteFormule).join('');
+    if (r.d.portail_ouvert === false) {
+      zone.insertAdjacentHTML('beforebegin', '<div class="message info">Les comptes personnels ouvrent très bientôt. Les élèves dont l\'école a Ardoise peuvent déjà se connecter avec leur matricule.</div>');
+    }
+  }
+
+  function carteFormule(f, choix) {
+    const gratuit = !f.duree_jours || Number(f.prix) <= 0;
+    const duree = gratuit ? 'chaque mois' : f.duree_jours >= 360 ? 'pour un an' : `pour ${Math.round(f.duree_jours / 30)} mois`;
+    return `<div class="formule">
+      <div class="entre"><strong>${esc(f.libelle)}</strong>${gratuit ? '<span class="pastille">Gratuit</span>' : ''}</div>
+      <div class="prix">${gratuit ? '0 $' : montant(f.prix, f.devise)}</div>
+      <div class="discret petit">${esc(f.chapitres)} chapitres ${esc(duree)} · ${esc(f.pages_par_import)} pages par import</div>
+      ${f.description ? `<p class="petit" style="margin-top:6px;">${esc(f.description)}</p>` : ''}
+      ${choix && !gratuit ? `<button class="bouton ocre plein" style="margin-top:8px;" data-formule="${esc(f.code)}">Choisir</button>` : ''}
+    </div>`;
+  }
+
+  /* ======================================================== ACCUEIL */
+
+  function carteCours(c) {
+    const pret = c.statut === 'pret';
+    const avance = c.questions ? Math.round(100 * Math.min(c.vues, c.questions) / c.questions) : 0;
+    return `<div class="carte cours-carte" data-cours="${esc(c.id)}" data-pret="${pret ? '1' : ''}" tabindex="0" role="button">
+      <div class="entre"><h3 style="margin:0;">${esc(c.titre)}</h3>${c.taux !== null && c.taux !== undefined ? `<span class="pastille">${c.taux} %</span>` : ''}</div>
+      <div class="discret petit">${esc(c.cours || (c.personnel ? 'Mon cours' : ''))}</div>
+      ${pret ? `<div class="barre"><div style="width:${avance}%"></div></div>
+      <div class="discret petit">${c.vues}/${c.questions} questions vues · ${c.fiches} fiches${c.resume ? ' · résumé' : ''}</div>`
+    : '<div class="message info petit">Préparation à terminer</div>'}
+    </div>`;
+  }
+
+  function brancherCartesCours(zone) {
+    zone.querySelectorAll('[data-cours]').forEach((el) => {
+      const ouvrir = () => aller(el.dataset.pret ? `#/cours/${el.dataset.cours}` : `#/preparer/${el.dataset.cours}`);
+      el.addEventListener('click', ouvrir);
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') ouvrir(); });
+    });
+  }
+
+  async function ecranAccueil() {
+    chargement();
+    const r = await api('/accueil');
+    if (!r.ok) return erreurEcran(r.d.message);
+    const a = r.d;
+    const p = etat.profil || {};
+    const ch = a.chapitres;
+    ecran.innerHTML = `
+      <div class="carte sombre">
+        <div class="entre">
+          <div>
+            <h2 style="margin:0;">Bonjour ${esc(p.prenom || '')}</h2>
+            <div style="opacity:.8;" class="petit">${p.type === 'eleve' ? esc(`${p.classe || ''} · ${p.ecole || ''}`) : 'Compte personnel'}</div>
+          </div>
+          <div class="serie"><div class="nombre">${a.serie}</div><div class="petit">jour${a.serie > 1 ? 's' : ''}<br>d'affilée</div></div>
+        </div>
+        <div class="chiffres">
+          <div><strong>${a.aujourdhui.questions}</strong><span class="petit">questions</span></div>
+          <div><strong>${a.aujourdhui.bonnes}</strong><span class="petit">justes</span></div>
+          <div><strong>${a.aujourdhui.fiches}</strong><span class="petit">fiches</span></div>
+        </div>
+      </div>
+      <div class="carte">
+        <h3>Ton plan du jour</h3>
+        <div class="plan" id="plan">${a.plan.length ? a.plan.map((x, i) => `<button data-plan="${i}"><strong>${esc(x.titre)}</strong><span class="discret petit">${esc(x.detail)}</span></button>`).join('')
+          : `<div class="vide">${a.cours.length ? 'Tout est à jour. Lance un quiz pour aller plus loin !' : (estCompte() ? 'Importe ton premier cours pour commencer.' : 'Tes enseignants n\'ont pas encore publié de cours pour ta classe.')}</div>`}</div>
+        ${estCompte() && !a.cours.length ? '<a class="bouton ocre" href="#/importer">Importer un cours</a>' : ''}
+      </div>
+      ${ch ? `<div class="carte"><div class="entre"><div><strong>${esc(ch.droits.libelle)}</strong><div class="discret petit">${ch.utilises} chapitre(s) utilisé(s) sur ${ch.limite}${ch.droits.fin ? ` · jusqu'au ${new Date(ch.droits.fin).toLocaleDateString('fr-FR')}` : ' ce mois-ci'}</div></div><a class="bouton clair" href="#/abonnement">Abonnement</a></div></div>` : ''}
+      <h2 style="margin-top:20px;">Mes cours</h2>
+      <div class="grille" id="liste-cours">${a.cours.map(carteCours).join('') || '<div class="vide">Aucun cours pour l\'instant.</div>'}</div>`;
+    brancherCartesCours($('liste-cours'));
+    $('plan').querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => {
+      const x = a.plan[Number(b.dataset.plan)];
+      if (x.type === 'fiches') aller('#/fiches');
+      else lancerQuiz({ document_id: x.document_id, sujets: x.sujet_id ? [x.sujet_id] : [] }, b);
+    }));
+  }
+
+  /* ======================================================== COURS */
+
+  async function ecranListeCours() {
+    chargement();
+    const r = await api('/cours');
+    if (!r.ok) return erreurEcran(r.d.message);
+    ecran.innerHTML = `
+      <div class="entre"><h1>Mes cours</h1>${estCompte() ? '<a class="bouton ocre" href="#/importer">Importer un cours</a>' : ''}</div>
+      <div class="grille" id="liste-cours">${r.d.cours.map(carteCours).join('') || `<div class="vide">${estCompte() ? 'Importe ton premier cours : un PDF ou des photos de ton cahier.' : 'Tes enseignants n\'ont pas encore publié de cours pour ta classe.'}</div>`}</div>`;
+    brancherCartesCours($('liste-cours'));
+  }
+
+  async function ecranCours(id) {
+    chargement();
+    const r = await api(`/cours/${id}`);
+    if (!r.ok) return erreurEcran(r.d.message);
+    const c = r.d;
+    etat.coursCache.set(id, c);
+    if (c.cours.statut !== 'pret' && c.cours.personnel) return aller(`#/preparer/${id}`);
+    ecran.innerHTML = `
+      <a href="#/cours" class="petit">← Mes cours</a>
+      <h1 style="margin-top:8px;">${esc(c.cours.titre)}</h1>
+      <div class="ligne discret petit" style="margin-bottom:12px;">${c.cours.matiere ? `<span>${esc(c.cours.matiere)}</span>·` : ''}<span>${c.cours.nb_pages} page(s)</span>·<span>${c.questions} questions</span>·<span>${c.fiches} fiches</span></div>
+      <div class="carte">
+        <div class="grille" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));">
+          <button class="bouton ocre" id="b-quiz" ${c.questions ? '' : 'disabled'}>Lancer un quiz</button>
+          <button class="bouton clair" id="b-erreurs" ${c.questions ? '' : 'disabled'}>Revoir mes erreurs</button>
+          <a class="bouton clair" href="#/fiches/${esc(id)}">Fiches${c.fiches_dues ? ` (${c.fiches_dues})` : ''}</a>
+          ${c.resume ? `<a class="bouton clair" href="#/resume/${esc(id)}">Résumé</a>` : ''}
+          ${c.pages.length ? `<a class="bouton clair" href="#/lire/${esc(id)}/${c.pages[0]}">Lire le cours</a>` : ''}
+        </div>
+        <div id="m-cours"></div>
+      </div>
+      <div class="carte">
+        <h3>Sujets du cours</h3>
+        ${c.sujets.map((s) => `<div class="sujet-ligne">
+          <div style="min-width:0;"><strong>${esc(s.titre)}</strong><div class="discret petit">${s.questions} question(s)${s.total ? ` · ${s.taux} % de réussite` : ''}</div></div>
+          <div class="ligne" style="flex-wrap:nowrap;"><span class="pastille ${esc(s.statut)}">${LIBELLES_MAITRISE[s.statut]}</span>
+          ${s.questions ? `<button class="bouton clair petit" data-sujet="${esc(s.id)}" style="padding:8px 10px;">Quiz</button>` : ''}</div>
+        </div>`).join('') || '<div class="vide">Pas encore de sujets.</div>'}
+      </div>
+      ${c.cours.personnel ? `<div class="carte"><h3>Enrichir mon cours</h3>
+        <p class="discret petit">L'IA écrit de nouvelles questions ou fiches à partir de ton cours. Chacune doit citer sa page, sinon elle est écartée.</p>
+        <div class="ligne"><button class="bouton clair" id="b-plus-questions">10 questions de plus</button><button class="bouton clair" id="b-plus-fiches">10 fiches de plus</button>
+        ${c.resume ? '' : '<button class="bouton clair" id="b-resume">Écrire le résumé</button>'}
+        <button class="bouton clair" id="b-supprimer" style="color:var(--rouge);">Supprimer ce cours</button></div>
+        <div id="m-enrichir"></div></div>` : ''}`;
+
+    $('b-quiz').addEventListener('click', (e) => lancerQuiz({ document_id: id }, e.currentTarget));
+    $('b-erreurs').addEventListener('click', (e) => lancerQuiz({ document_id: id, mode: 'erreurs' }, e.currentTarget, 'm-cours'));
+    ecran.querySelectorAll('[data-sujet]').forEach((b) => b.addEventListener('click', () => lancerQuiz({ document_id: id, sujets: [b.dataset.sujet] }, b)));
+    if (c.cours.personnel) {
+      const enrichir = async (bouton, chemin, corps, ok) => occuper(bouton, 'L\'IA travaille…', async () => {
+        message('m-enrichir', '');
+        const res = await api(chemin, { method: 'POST', corps });
+        if (!res.ok) { message('m-enrichir', res.d.message); return; }
+        message('m-enrichir', ok(res.d), 'ok');
+        setTimeout(() => ecranCours(id), 1500);
+      });
+      $('b-plus-questions').addEventListener('click', (e) => enrichir(e.currentTarget, `/documents/${id}/questions`, { nombre: 10 }, (d) => d.message));
+      $('b-plus-fiches').addEventListener('click', (e) => enrichir(e.currentTarget, `/documents/${id}/fiches`, { nombre: 10 }, (d) => d.message));
+      if ($('b-resume')) $('b-resume').addEventListener('click', (e) => enrichir(e.currentTarget, `/documents/${id}/resume`, { longueur: 'standard' }, (d) => d.message));
+      $('b-supprimer').addEventListener('click', async () => {
+        if (!(await confirmer('Supprimer ce cours ?', 'Ses questions, fiches, résumé et ta progression sur ce cours seront effacés. Les chapitres déjà utilisés ne sont pas rendus.', 'Supprimer'))) return;
+        const res = await api(`/documents/${id}`, { method: 'DELETE' });
+        if (!res.ok) { message('m-enrichir', res.d.message); return; }
+        aller('#/cours');
+      });
+    }
+  }
+
+  /* ======================================================== QUIZ */
+
+  async function lancerQuiz(reglages, bouton, zoneMessage) {
+    const lancer = async () => {
+      const r = await api('/seances', { method: 'POST', corps: { nombre: 10, ...reglages } });
+      if (!r.ok) {
+        if (zoneMessage && $(zoneMessage)) message(zoneMessage, r.d.message, r.d.code === 'banque_vide' ? 'info' : 'erreur');
+        else erreurEcran(r.d.message);
+        return;
+      }
+      etat.quiz = { seance: r.d.seance, questions: r.d.questions, index: 0, corrections: [], documentId: reglages.document_id };
+      aller('#/quiz');
+    };
+    if (bouton) await occuper(bouton, 'Préparation…', lancer); else await lancer();
+  }
+
+  function ecranQuiz() {
+    const q = etat.quiz;
+    if (!q) return aller('#/cours');
+    if (q.index >= q.questions.length) return finQuiz();
+    const question = q.questions[q.index];
+    ecran.innerHTML = `
+      <div class="entre petit discret"><span>${esc(q.seance.cours)}</span><span>Question ${q.index + 1} / ${q.questions.length}</span></div>
+      <div class="progression"><div style="width:${(q.index / q.questions.length) * 100}%"></div></div>
+      <div class="carte">
+        ${question.sujet ? `<span class="pastille">${esc(question.sujet)}</span>` : ''}
+        <h2 style="margin-top:10px;">${esc(question.enonce)}</h2>
+        <div id="options">${question.options.map((o) => `<button class="option" data-i="${o.i}">${esc(o.texte)}</button>`).join('')}</div>
+        <div id="correction"></div>
+      </div>
+      <div class="ligne" style="justify-content:space-between;">
+        <button class="bouton clair" id="b-arreter">Arrêter</button>
+        <button class="bouton ocre" id="b-suivant" hidden>${q.index + 1 < q.questions.length ? 'Question suivante' : 'Voir mon score'}</button>
+      </div>`;
+    ecran.querySelectorAll('.option').forEach((b) => b.addEventListener('click', () => repondre(question, Number(b.dataset.i))));
+    $('b-suivant').addEventListener('click', () => { q.index += 1; ecranQuiz(); });
+    $('b-arreter').addEventListener('click', () => { q.index = q.questions.length; finQuiz(); });
+  }
+
+  async function repondre(question, choix) {
+    const q = etat.quiz;
+    const boutons = ecran.querySelectorAll('.option');
+    boutons.forEach((b) => { b.disabled = true; });
+    const r = await api(`/seances/${q.seance.id}/reponses`, { method: 'POST', corps: { question_id: question.id, choix } });
+    if (!r.ok) {
+      boutons.forEach((b) => { b.disabled = false; });
+      message('correction', r.d.message);
+      return;
+    }
+    const c = r.d;
+    q.corrections.push(c);
+    boutons.forEach((b) => {
+      const i = Number(b.dataset.i);
+      if (i === c.bonne) b.classList.add('juste');
+      else if (i === c.choix) b.classList.add('fausse');
+    });
+    const bonne = c.options[c.bonne];
+    const preuve = bonne && bonne.page
+      ? `<div class="preuve"><a href="#/lire/${esc(q.documentId)}/${bonne.page}?c=${encodeURIComponent(bonne.citation || '')}" data-lire="1">Page ${bonne.page}</a> — « ${esc(bonne.citation)} »</div>` : '';
+    $('correction').innerHTML = `
+      <div class="verdict ${c.juste ? 'juste' : 'fausse'}">${c.juste ? 'Juste !' : 'Pas tout à fait.'}</div>
+      ${c.juste ? '' : `<p>La bonne réponse : <strong>${esc(bonne ? bonne.texte : '')}</strong></p>`}
+      ${preuve}
+      ${c.explication ? `<p class="discret">${esc(c.explication)}</p>` : ''}`;
+    $('b-suivant').hidden = false;
+    $('b-suivant').focus();
+  }
+
+  async function finQuiz() {
+    const q = etat.quiz;
+    chargement('Calcul de ton score…');
+    const r = await api(`/seances/${q.seance.id}/terminer`, { method: 'POST' });
+    if (!r.ok) return erreurEcran(r.d.message);
+    const s = r.d;
+    const encouragement = s.note >= 80 ? 'Excellent travail !' : s.note >= 50 ? 'Bien. Encore un effort sur les sujets à revoir.' : 'Courage : revois tes erreurs, tu vas progresser.';
+    ecran.innerHTML = `
+      <div class="carte sombre" style="text-align:center;">
+        <div class="serie" style="justify-content:center;"><div class="nombre">${s.note} %</div></div>
+        <p style="margin:8px 0 0;">${s.bonnes} bonne(s) réponse(s) sur ${s.repondues}. ${esc(encouragement)}</p>
+      </div>
+      <div class="carte">
+        <h3>Par sujet</h3>
+        ${s.sujets.map((x) => `<div class="sujet-ligne"><span>${esc(x.sujet)}</span><span class="ligne" style="flex-wrap:nowrap;"><span class="discret petit">${x.bonnes}/${x.total}</span><span class="pastille ${esc(x.statut)}">${LIBELLES_MAITRISE[x.statut]}</span></span></div>`).join('') || '<div class="vide">Aucune réponse.</div>'}
+      </div>
+      <div class="ligne">
+        ${s.erreurs_a_revoir ? '<button class="bouton ocre" id="b-revoir">Revoir mes erreurs</button>' : ''}
+        <button class="bouton clair" id="b-encore">Nouveau quiz</button>
+        <a class="bouton clair" href="#/cours/${esc(q.documentId)}">Retour au cours</a>
+      </div>
+      <div id="m-fin"></div>`;
+    if ($('b-revoir')) $('b-revoir').addEventListener('click', (e) => lancerQuiz({ document_id: q.documentId, mode: 'erreurs' }, e.currentTarget, 'm-fin'));
+    $('b-encore').addEventListener('click', (e) => lancerQuiz({ document_id: q.documentId }, e.currentTarget, 'm-fin'));
+  }
+
+  /* ======================================================== FICHES */
+
+  async function ecranFiches(documentId) {
+    chargement();
+    const r = await api(`/fiches${documentId ? `?document_id=${encodeURIComponent(documentId)}` : ''}`);
+    if (!r.ok) return erreurEcran(r.d.message);
+    etat.fiches = { liste: r.d.fiches, index: 0, documentId, faites: 0 };
+    afficherFiche();
+  }
+
+  function afficherFiche() {
+    const f = etat.fiches;
+    if (f.index >= f.liste.length) {
+      ecran.innerHTML = `<div class="carte" style="text-align:center;">
+        <h2>${f.faites ? 'Bravo !' : 'Rien à revoir'}</h2>
+        <p class="discret">${f.faites ? `${f.faites} fiche(s) revue(s). Les suivantes reviendront au bon moment.` : 'Aucune fiche à revoir aujourd\'hui. Reviens demain, ou lance un quiz.'}</p>
+        <div class="ligne" style="justify-content:center;">${f.faites ? '<button class="bouton ocre" id="b-encore-fiches">Vérifier s\'il en reste</button>' : ''}<a class="bouton clair" href="#/accueil">Accueil</a></div></div>`;
+      if ($('b-encore-fiches')) $('b-encore-fiches').addEventListener('click', () => ecranFiches(f.documentId));
+      return;
+    }
+    const x = f.liste[f.index];
+    ecran.innerHTML = `
+      <div class="entre petit discret"><span>${esc(x.cours)}${x.sujet ? ` · ${esc(x.sujet)}` : ''}</span><span>${f.index + 1} / ${f.liste.length}</span></div>
+      <div class="progression"><div style="width:${(f.index / f.liste.length) * 100}%"></div></div>
+      <div class="carte fiche">
+        <div class="recto">${esc(x.recto)}</div>
+        <div id="verso" hidden>
+          <hr style="border:0;border-top:1px solid var(--bordure);margin:16px 0;">
+          <div>${esc(x.verso)}</div>
+          ${x.page ? `<div class="preuve" style="text-align:left;"><a href="#/lire/${esc(x.document_id)}/${x.page}?c=${encodeURIComponent(x.citation || '')}">Page ${x.page}</a> — « ${esc(x.citation)} »</div>` : ''}
+        </div>
+      </div>
+      <button class="bouton ocre plein" id="b-retourner">Voir la réponse</button>
+      <div id="notes" hidden>
+        <p class="discret petit" style="text-align:center;margin:12px 0 0;">Tu le savais ?</p>
+        <div class="notes">
+          <button class="n1" data-note="a_revoir">À revoir</button>
+          <button class="n2" data-note="difficile">Difficile</button>
+          <button class="n3" data-note="acquis">Acquis</button>
+          <button class="n4" data-note="facile">Facile</button>
+        </div>
+      </div>
+      <div id="m-fiche"></div>`;
+    $('b-retourner').addEventListener('click', () => { $('verso').hidden = false; $('notes').hidden = false; $('b-retourner').hidden = true; });
+    ecran.querySelectorAll('[data-note]').forEach((b) => b.addEventListener('click', async () => {
+      ecran.querySelectorAll('[data-note]').forEach((n) => { n.disabled = true; });
+      const r = await api(`/fiches/${x.id}/noter`, { method: 'POST', corps: { note: b.dataset.note } });
+      if (!r.ok) { message('m-fiche', r.d.message); ecran.querySelectorAll('[data-note]').forEach((n) => { n.disabled = false; }); return; }
+      f.faites += 1;
+      if (b.dataset.note === 'a_revoir') f.liste.push(x);    // revient en fin de paquet
+      f.index += 1;
+      afficherFiche();
+    }));
+  }
+
+  /* ======================================================== RÉSUMÉ, LECTURE */
+
+  async function ecranResume(id) {
+    chargement();
+    const r = await api(`/cours/${id}/resume`);
+    if (!r.ok) return erreurEcran(r.d.message);
+    const c = r.d.resume.contenu || {};
+    ecran.innerHTML = `
+      <a href="#/cours/${esc(id)}" class="petit">← Le cours</a>
+      <h1 style="margin-top:8px;">Résumé</h1>
+      ${c.introduction ? `<p>${esc(c.introduction)}</p>` : ''}
+      ${(c.sections || []).map((s) => `<div class="carte"><h3>${esc(s.titre)}</h3>${(s.points || []).map((p) => `<div class="resume-point">${esc(p.texte)}${p.page ? ` <a class="petit" href="#/lire/${esc(id)}/${p.page}${p.citation ? `?c=${encodeURIComponent(p.citation)}` : ''}">p. ${p.page}</a>` : ''}</div>`).join('')}</div>`).join('')}
+      ${(c.a_retenir || []).length ? `<div class="carte sombre"><h3>À retenir</h3><ul style="margin:0;padding-left:20px;">${c.a_retenir.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}`;
+  }
+
+  async function ecranLire(id, numero) {
+    chargement();
+    let c = etat.coursCache.get(id);
+    if (!c) {
+      const rc = await api(`/cours/${id}`);
+      if (!rc.ok) return erreurEcran(rc.d.message);
+      c = rc.d; etat.coursCache.set(id, c);
+    }
+    const pages = c.pages;
+    const n = pages.includes(numero) ? numero : pages[0];
+    if (!n) return erreurEcran("Le texte de ce cours n'est pas encore disponible.");
+    const r = await api(`/cours/${id}/pages/${n}`);
+    if (!r.ok) return erreurEcran(r.d.message);
+    const citation = decodeURIComponent((location.hash.split('?c=')[1] || ''));
+    const i = pages.indexOf(n);
+    ecran.innerHTML = `
+      <a href="#/cours/${esc(id)}" class="petit">← ${esc(c.cours.titre)}</a>
+      <div class="entre" style="margin:10px 0;"><h2 style="margin:0;">Page ${n}</h2><span class="discret petit">${i + 1} / ${pages.length}</span></div>
+      <div class="carte"><div class="page-texte">${surligner(r.d.page.texte, citation)}</div></div>
+      <div class="ligne" style="justify-content:space-between;">
+        <button class="bouton clair" id="b-prec" ${i > 0 ? '' : 'disabled'}>← Page précédente</button>
+        <button class="bouton clair" id="b-suiv" ${i < pages.length - 1 ? '' : 'disabled'}>Page suivante →</button>
+      </div>`;
+    $('b-prec').addEventListener('click', () => aller(`#/lire/${id}/${pages[i - 1]}`));
+    $('b-suiv').addEventListener('click', () => aller(`#/lire/${id}/${pages[i + 1]}`));
+    const m = ecran.querySelector('mark');
+    if (m) m.scrollIntoView({ block: 'center' });
+  }
+
+  /** Surligne la citation dans le texte de la page, à la ponctuation et aux accents près. */
+  function surligner(texte, citation) {
+    const sur = esc(texte);
+    if (!citation) return sur;
+    const mots = citation.split(/[…]|\.\.\./)[0].trim().split(/\s+/).filter(Boolean).slice(0, 8);
+    if (mots.length < 3) return sur;
+    const motif = mots.map((m) => esc(m).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s\\S]{0,4}?');
+    try {
+      return sur.replace(new RegExp(motif, 'i'), (t) => `<mark>${t}</mark>`);
+    } catch (e) { return sur; }
+  }
+
+  /* ======================================================== PROGRÈS */
+
+  async function ecranProgres() {
+    chargement();
+    const r = await api('/progres');
+    if (!r.ok) return erreurEcran(r.d.message);
+    const p = r.d;
+    const max = Math.max(1, ...p.semaine.map((j) => j.questions + j.fiches));
+    const parCours = new Map();
+    for (const s of p.sujets) { if (!parCours.has(s.cours)) parCours.set(s.cours, []); parCours.get(s.cours).push(s); }
+    ecran.innerHTML = `
+      <h1>Mes progrès</h1>
+      <div class="carte sombre">
+        <div class="entre"><div class="serie"><div class="nombre">${p.serie}</div><div class="petit">jour${p.serie > 1 ? 's' : ''} d'affilée</div></div>
+        <div class="petit" style="text-align:right;">${p.totaux.questions} questions · ${p.totaux.questions ? Math.round(100 * p.totaux.bonnes / p.totaux.questions) : 0} % justes<br>${p.totaux.fiches} fiches revues</div></div>
+      </div>
+      <div class="carte">
+        <h3>Cette semaine</h3>
+        <div class="semaine">${p.semaine.map((j) => `<div title="${j.questions} questions, ${j.fiches} fiches" style="height:${Math.round(100 * (j.questions + j.fiches) / max)}%"></div>`).join('')}</div>
+        <div class="jours">${p.semaine.map((j) => `<span>${esc(dateCourte(j.jour))}</span>`).join('')}</div>
+      </div>
+      <div class="carte">
+        <h3>Sujets</h3>
+        <div class="ligne" style="margin-bottom:8px;">
+          <span class="pastille maitrise">${p.repartition.maitrise} maîtrisé(s)</span>
+          <span class="pastille en_cours">${p.repartition.en_cours} en cours</span>
+          <span class="pastille a_revoir">${p.repartition.a_revoir} à revoir</span>
+          <span class="pastille">${p.repartition.a_decouvrir} à découvrir</span>
+        </div>
+        ${[...parCours.entries()].map(([cours, sujets]) => `<h3 style="margin-top:14px;font-size:.95rem;">${esc(cours)}</h3>
+          ${sujets.map((s) => `<div class="sujet-ligne"><span>${esc(s.titre)}</span><span class="ligne" style="flex-wrap:nowrap;">${s.total ? `<span class="discret petit">${s.taux} %</span>` : ''}<span class="pastille ${esc(s.statut)}">${LIBELLES_MAITRISE[s.statut]}</span></span></div>`).join('')}`).join('') || '<div class="vide">Fais un premier quiz pour voir ta maîtrise par sujet.</div>'}
+      </div>`;
+  }
+
+  /* ======================================================== ABONNEMENT */
+
+  async function ecranAbonnement(annonce) {
+    chargement();
+    const r = await api('/abonnement');
+    if (!r.ok) return erreurEcran(r.d.message);
+    const a = r.d;
+    const ch = a.chapitres;
+    const enCours = a.en_cours;
+    let paiement = '';
+    if (enCours && enCours.statut === 'en_attente_paiement') {
+      paiement = `<div class="carte" style="border-color:var(--ocre);">
+        <h3>Payer « ${esc(enCours.libelle)} »</h3>
+        ${a.depot.disponible ? `<ol style="padding-left:20px;margin:0 0 8px;">
+          <li>Envoie <strong>${montant(enCours.montant, enCours.devise)}</strong> par ${esc(a.depot.reseau || 'Mobile Money')} au <strong>${esc(a.depot.numero)}</strong>${a.depot.nom ? ` (${esc(a.depot.nom)})` : ''}.</li>
+          <li>Recopie ci-dessous la <strong>référence de la transaction</strong> reçue par SMS.</li></ol>` : '<p>Le paiement Mobile Money n\'est pas encore ouvert.</p>'}
+        <label for="ref">Référence de la transaction</label>
+        <input type="text" id="ref" autocapitalize="characters" placeholder="Ex. : MP250101.1234.A12345" />
+        <div class="ligne" style="margin-top:12px;"><button class="bouton ocre" id="b-ref">J'ai payé : envoyer la référence</button><button class="bouton clair" id="b-annuler">Annuler</button></div>
+        <div id="m-paiement"></div></div>`;
+    } else if (enCours && enCours.statut === 'a_verifier') {
+      paiement = `<div class="carte" style="border-color:var(--ocre);">
+        <h3>Paiement en vérification</h3>
+        <p>Référence envoyée : <strong>${esc(enCours.reference_transaction)}</strong>. Ton abonnement « ${esc(enCours.libelle)} » s'active dès que le paiement est reçu, en général en quelques minutes.</p>
+        ${enCours.corrections_reference < a.max_corrections ? `<details><summary class="petit">Corriger la référence</summary>
+          <label for="ref">Référence corrigée</label><input type="text" id="ref" autocapitalize="characters" />
+          <div style="margin-top:10px;"><button class="bouton clair" id="b-ref">Envoyer la correction</button></div></details>` : ''}
+        <div class="ligne" style="margin-top:10px;"><button class="bouton clair" id="b-actualiser">Actualiser</button></div>
+        <div id="m-paiement"></div></div>`;
+    }
+    const derniereRefusee = a.historique.find((s) => s.statut === 'refusee' && !a.en_vigueur);
+    ecran.innerHTML = `
+      <h1>Mon abonnement</h1>
+      ${annonce ? `<div class="message ok">${esc(annonce)}</div>` : ''}
+      <div class="carte sombre">
+        <div class="entre"><div><h2 style="margin:0;">${esc(ch.droits.libelle)}</h2>
+        <div class="petit" style="opacity:.85;">${ch.droits.fin ? `Jusqu'au ${new Date(ch.droits.fin).toLocaleDateString('fr-FR')}` : 'Formule gratuite, renouvelée chaque mois'}</div></div>
+        <div style="text-align:right;"><div class="serie"><div class="nombre" style="font-size:1.8rem;">${ch.restants}</div><div class="petit">chapitre(s)<br>restant(s)</div></div></div></div>
+        <div class="petit" style="opacity:.8;margin-top:8px;">Un chapitre = jusqu'à 30 pages, compté quand l'IA prépare ton cours. Réviser un cours déjà préparé ne coûte rien.</div>
+      </div>
+      ${derniereRefusee ? `<div class="message erreur">Paiement refusé : ${esc(derniereRefusee.refuse_motif || 'contacte l\'équipe Ardoise.')}</div>` : ''}
+      ${paiement}
+      <div class="carte"><h3>Choisir une formule</h3><div class="grille" id="formules">${a.formules.map((f) => carteFormule(f, !enCours)).join('')}</div><div id="m-formules"></div></div>
+      ${a.historique.length ? `<div class="carte"><h3>Historique</h3>${a.historique.map((s) => `<div class="sujet-ligne petit"><span>${esc(s.libelle)} · ${montant(s.montant, s.devise)}</span><span class="pastille">${esc({ en_attente_paiement: 'À payer', a_verifier: 'En vérification', active: 'Payé', refusee: 'Refusé', annulee: 'Annulé' }[s.statut] || s.statut)}</span></div>`).join('')}</div>` : ''}`;
+
+    $('formules').querySelectorAll('[data-formule]').forEach((b) => b.addEventListener('click', () => occuper(b, 'Un instant…', async () => {
+      const res = await api('/abonnement', { method: 'POST', corps: { formule: b.dataset.formule } });
+      if (!res.ok) { message('m-formules', res.d.message); return; }
+      ecranAbonnement();
+    })));
+    if ($('b-ref')) $('b-ref').addEventListener('click', (e) => occuper(e.currentTarget, 'Vérification…', async () => {
+      const reference = $('ref').value.trim();
+      if (reference.length < 6) { message('m-paiement', 'Recopie la référence complète du SMS.'); return; }
+      const res = await api(`/abonnement/${enCours.id}/reference`, { method: 'POST', corps: { reference } });
+      if (!res.ok) { message('m-paiement', res.d.message); return; }
+      ecranAbonnement(res.d.message);
+    }));
+    if ($('b-annuler')) $('b-annuler').addEventListener('click', async () => {
+      if (!(await confirmer('Annuler ce paiement ?', 'Tu pourras choisir une autre formule ensuite. N\'annule pas si tu as déjà envoyé l\'argent.', 'Annuler le paiement'))) return;
+      const res = await api(`/abonnement/${enCours.id}/annuler`, { method: 'POST' });
+      if (!res.ok) { message('m-paiement', res.d.message); return; }
+      ecranAbonnement();
+    });
+    if ($('b-actualiser')) $('b-actualiser').addEventListener('click', () => ecranAbonnement());
+  }
+
+  /* ======================================================== IMPORT */
+
+  function chargerPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = PDFJS;
+      s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; resolve(window.pdfjsLib); };
+      s.onerror = () => reject(new Error('Le lecteur de PDF n’a pas pu être chargé. Vérifiez votre connexion.'));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function analyserFichiers(fichiers, maxPages) {
+    const liste = Array.from(fichiers || []);
+    if (!liste.length) throw new Error('Choisis un PDF ou des photos de ton cours.');
+    const total = liste.reduce((n, f) => n + f.size, 0);
+    if (total > TAILLE_MAX_MO * 1024 * 1024) throw new Error(`Le fichier dépasse ${TAILLE_MAX_MO} Mo. Importe ton cours chapitre par chapitre.`);
+    const pdfs = liste.filter((f) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+    if (pdfs.length) {
+      if (liste.length > 1) throw new Error('Choisis un seul PDF, ou bien uniquement des photos.');
+      const pdfjs = await chargerPdfJs();
+      let pdf;
+      try { pdf = await pdfjs.getDocument({ data: await pdfs[0].arrayBuffer() }).promise; } catch (e) {
+        throw new Error('Ce PDF ne s’ouvre pas (protégé par un mot de passe ou abîmé).');
+      }
+      if (pdf.numPages > maxPages) throw new Error(`Ce PDF a ${pdf.numPages} pages : un import est limité à ${maxPages}. Importe-le chapitre par chapitre.`);
+      return { source: 'pdf', nbPages: pdf.numPages, pdf };
+    }
+    const images = liste.filter((f) => /^image\/(jpeg|png|webp)$/.test(f.type));
+    if (images.length !== liste.length) throw new Error('Formats acceptés : PDF, JPEG, PNG ou WebP.');
+    if (images.length > maxPages) throw new Error(`${images.length} photos : un import est limité à ${maxPages} pages.`);
+    images.sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true }));
+    return { source: 'photos', nbPages: images.length, images };
+  }
+
+  async function textePagePdf(page) {
+    const contenu = await page.getTextContent();
+    return contenu.items.map((it) => (it.str || '') + (it.hasEOL ? '\n' : '')).join('')
+      .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  function toileEnJpeg(toile) {
+    for (const qualite of [0.82, 0.7, 0.55]) {
+      const url = toile.toDataURL('image/jpeg', qualite);
+      if (url.length <= IMAGE_MAX) return url;
+    }
+    const petite = document.createElement('canvas');
+    petite.width = Math.round(toile.width * 0.7);
+    petite.height = Math.round(toile.height * 0.7);
+    petite.getContext('2d').drawImage(toile, 0, 0, petite.width, petite.height);
+    return petite.toDataURL('image/jpeg', 0.6);
+  }
+
+  async function imagePagePdf(page) {
+    const base = page.getViewport({ scale: 1 });
+    const viewport = page.getViewport({ scale: COTE_IMAGE / Math.max(base.width, base.height) });
+    const toile = document.createElement('canvas');
+    toile.width = Math.round(viewport.width);
+    toile.height = Math.round(viewport.height);
+    const ctx = toile.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, toile.width, toile.height);
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    return toileEnJpeg(toile);
+  }
+
+  async function imagePhoto(fichier) {
+    const url = URL.createObjectURL(fichier);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = () => reject(new Error(`La photo « ${fichier.name} » ne s’ouvre pas.`));
+        i.src = url;
+      });
+      const echelle = Math.min(1, COTE_IMAGE / Math.max(img.naturalWidth, img.naturalHeight));
+      const toile = document.createElement('canvas');
+      toile.width = Math.round(img.naturalWidth * echelle);
+      toile.height = Math.round(img.naturalHeight * echelle);
+      const ctx = toile.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, toile.width, toile.height);
+      ctx.drawImage(img, 0, 0, toile.width, toile.height);
+      return toileEnJpeg(toile);
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  function Etapes(zone) {
+    const el = $(zone);
+    return {
+      poser(libelles) { el.innerHTML = libelles.map((l) => `<li>${esc(l)}</li>`).join(''); },
+      marquer(i, classe, texte) {
+        const li = el.children[i];
+        if (!li) return;
+        li.className = classe;
+        if (texte) li.textContent = texte;
+      }
+    };
+  }
+
+  /** Lit les pages du fichier et les envoie ; saute `dejaLues`. */
+  async function lirePages(docId, fichier, dejaLues, etapes) {
+    const aFaire = [];
+    for (let n = 1; n <= fichier.nbPages; n += 1) if (!dejaLues.has(n)) aFaire.push(n);
+    const lot = [];
+    const scans = [];
+    let lues = 0, echecs = 0, arret = null;
+    const viderLot = async () => {
+      if (!lot.length) return;
+      const envoi = lot.splice(0, lot.length);
+      const r = await api(`/documents/${docId}/pages`, { method: 'POST', corps: { pages: envoi } });
+      if (!r.ok) throw new Error(r.d.message);
+      lues += envoi.length;
+    };
+    if (fichier.source === 'pdf') {
+      for (const n of aFaire) {
+        etapes.marquer(1, 'en-cours', `Lecture du texte — page ${n} sur ${fichier.nbPages}`);
+        const texte = await textePagePdf(await fichier.pdf.getPage(n));
+        if (texte.replace(/\s/g, '').length >= TEXTE_MIN_PAGE) lot.push({ numero: n, texte });
+        else scans.push(n);
+        if (lot.length >= LOT_PAGES) await viderLot();
+      }
+      await viderLot();
+    } else {
+      scans.push(...aFaire);
+    }
+    for (let i = 0; i < scans.length; i += 1) {
+      const n = scans[i];
+      etapes.marquer(1, 'en-cours', `Lecture par l’IA — page ${n} (${i + 1} sur ${scans.length})`);
+      let image;
+      try {
+        image = fichier.source === 'pdf' ? await imagePagePdf(await fichier.pdf.getPage(n)) : await imagePhoto(fichier.images[n - 1]);
+      } catch (e) { echecs += 1; continue; }
+      let r = await api(`/documents/${docId}/pages/${n}/image`, { method: 'POST', corps: { image } });
+      if (r.status === 409 && r.d.code === 'generation_en_cours') {
+        await new Promise((ok) => setTimeout(ok, 4000));
+        r = await api(`/documents/${docId}/pages/${n}/image`, { method: 'POST', corps: { image } });
+      }
+      if (r.ok) { if (r.d.vide) echecs += 1; else lues += 1; }
+      else if (['plafond_atteint', 'essais_epuises', 'portail_ferme'].includes(r.d.code) || r.status === 403) { arret = r.d.message; break; }
+      else echecs += 1;
+    }
+    return { lues, echecs, arret };
+  }
+
+  /** Après la lecture : sujets, puis questions, fiches et résumé. */
+  async function preparer(docId, etapes, debut) {
+    const pas = [
+      ['Découpage en sujets', () => api(`/documents/${docId}/sujets`, { method: 'POST' }), (d) => `${d.sujets.length} sujet(s) trouvés`],
+      ['Questions du quiz', () => api(`/documents/${docId}/questions`, { method: 'POST', corps: { nombre: 15 } }), (d) => `${d.creees} question(s) prouvée(s)`],
+      ['Fiches à réviser', () => api(`/documents/${docId}/fiches`, { method: 'POST', corps: { nombre: 12 } }), (d) => `${d.creees} fiche(s)`],
+      ['Résumé', () => api(`/documents/${docId}/resume`, { method: 'POST', corps: { longueur: 'standard' } }), () => 'Résumé écrit']
+    ];
+    for (let i = 0; i < pas.length; i += 1) {
+      const [libelle, appel, bilan] = pas[i];
+      etapes.marquer(debut + i, 'en-cours', `${libelle}…`);
+      let r = await appel();
+      if (r.status === 409 && r.d.code === 'generation_en_cours') { await new Promise((ok) => setTimeout(ok, 5000)); r = await appel(); }
+      if (!r.ok) {
+        etapes.marquer(debut + i, 'erreur', `${libelle} : ${r.d.message}`);
+        if (i === 0) throw new Error(r.d.message);   // sans sujets, rien ne suit
+        continue;
+      }
+      etapes.marquer(debut + i, 'fait', bilan(r.d));
+    }
+  }
+
+  async function ecranImporter() {
+    chargement();
+    const moi = await api('/moi');
+    if (!moi.ok) return erreurEcran(moi.d.message);
+    const ch = moi.d.chapitres;
+    const maxPages = ch.droits.pages_par_import;
+    ecran.innerHTML = `
+      <h1>Importer un cours</h1>
+      ${moi.d.portail_ouvert === false ? '<div class="message info">La préparation des cours par l\'IA ouvre très bientôt.</div>' : ''}
+      <div class="carte">
+        <p class="discret petit">Un PDF ou des photos de ton cahier, ${maxPages} pages au plus. Les pages qui contiennent déjà du texte sont lues sur ton téléphone ; les photos sont lues par l'IA. Il te reste <strong>${ch.restants}</strong> chapitre(s) (un chapitre = jusqu'à 30 pages).</p>
+        <label for="imp-titre">Titre du cours</label>
+        <input type="text" id="imp-titre" maxlength="200" placeholder="Ex. : SVT — la nutrition des plantes" />
+        <label for="imp-fichiers">Fichier</label>
+        <input type="file" id="imp-fichiers" accept="application/pdf,image/jpeg,image/png,image/webp" multiple style="width:100%;" />
+        <div style="margin-top:16px;"><button class="bouton ocre plein" id="b-importer">Importer et préparer</button></div>
+        <ol class="etapes" id="etapes"></ol>
+        <div id="m-import"></div>
+      </div>
+      ${ch.restants ? '' : '<div class="message info">Tes chapitres sont épuisés : <a href="#/abonnement">choisis une formule</a> pour préparer un nouveau cours.</div>'}`;
+    $('b-importer').addEventListener('click', (e) => occuper(e.currentTarget, 'Import en cours…', async () => {
+      message('m-import', '');
+      const titre = $('imp-titre').value.trim();
+      if (!titre) { message('m-import', 'Donne un titre à ton cours.'); $('imp-titre').focus(); return; }
+      const etapes = Etapes('etapes');
+      etapes.poser(['Ouverture du fichier', 'Lecture des pages', 'Découpage en sujets', 'Questions du quiz', 'Fiches à réviser', 'Résumé']);
+      let docId = null;
+      try {
+        etapes.marquer(0, 'en-cours');
+        const fichier = await analyserFichiers($('imp-fichiers').files, maxPages);
+        const cree = await api('/documents', { method: 'POST', corps: { titre, source: fichier.source, nb_pages: fichier.nbPages } });
+        if (!cree.ok) throw new Error(cree.d.message);
+        docId = cree.d.document.id;
+        etapes.marquer(0, 'fait', `Fichier ouvert — ${fichier.nbPages} page(s)`);
+        const res = await lirePages(docId, fichier, new Set(), etapes);
+        etapes.marquer(1, res.arret ? 'erreur' : 'fait', `${res.lues} page(s) lue(s) sur ${fichier.nbPages}${res.echecs ? ` · ${res.echecs} illisible(s)` : ''}`);
+        if (res.arret) throw new Error(res.arret);
+        await preparer(docId, etapes, 2);
+        message('m-import', 'Ton cours est prêt. Bonne révision !', 'ok');
+        setTimeout(() => aller(`#/cours/${docId}`), 1200);
+      } catch (err) {
+        message('m-import', docId ? `${err.message} Ton cours est enregistré : ouvre-le dans « Mes cours » pour reprendre.` : err.message);
+      }
+    }));
+  }
+
+  /** Reprendre un cours dont la préparation s'est arrêtée. */
+  async function ecranPreparer(id) {
+    chargement();
+    const [rd, moi] = await Promise.all([api(`/documents/${id}`), api('/moi')]);
+    if (!rd.ok) return erreurEcran(rd.d.message);
+    const d = rd.d;
+    const lues = new Set(d.pages.filter((p) => p.caracteres > 0).map((p) => p.numero));
+    const manque = d.document.nb_pages - lues.size;
+    ecran.innerHTML = `
+      <a href="#/cours" class="petit">← Mes cours</a>
+      <h1 style="margin-top:8px;">${esc(d.document.titre)}</h1>
+      <div class="carte">
+        <p>${lues.size} page(s) lue(s) sur ${d.document.nb_pages}.${d.document.statut === 'pret' ? ' Le cours est découpé en sujets.' : ''}</p>
+        ${manque ? `<p class="discret petit">Pour lire les pages qui manquent, choisis à nouveau le même fichier. Les pages déjà lues sont sautées.</p>
+          <input type="file" id="rep-fichiers" accept="application/pdf,image/jpeg,image/png,image/webp" multiple style="width:100%;" />` : ''}
+        <div class="ligne" style="margin-top:14px;">
+          <button class="bouton ocre" id="b-reprendre">${manque ? 'Reprendre la lecture et préparer' : 'Préparer le cours'}</button>
+          <button class="bouton clair" id="b-suppr" style="color:var(--rouge);">Supprimer</button>
+        </div>
+        <ol class="etapes" id="etapes"></ol>
+        <div id="m-prep"></div>
+      </div>`;
+    $('b-suppr').addEventListener('click', async () => {
+      if (!(await confirmer('Supprimer ce cours ?', 'Les chapitres déjà utilisés ne sont pas rendus.', 'Supprimer'))) return;
+      const r = await api(`/documents/${id}`, { method: 'DELETE' });
+      if (!r.ok) { message('m-prep', r.d.message); return; }
+      aller('#/cours');
+    });
+    $('b-reprendre').addEventListener('click', (e) => occuper(e.currentTarget, 'Préparation…', async () => {
+      message('m-prep', '');
+      const etapes = Etapes('etapes');
+      etapes.poser(['Fichier', 'Lecture des pages', 'Découpage en sujets', 'Questions du quiz', 'Fiches à réviser', 'Résumé']);
+      try {
+        if (manque) {
+          etapes.marquer(0, 'en-cours');
+          const max = moi.ok ? moi.d.chapitres.droits.pages_par_import : 40;
+          const fichier = await analyserFichiers($('rep-fichiers').files, max);
+          if (fichier.nbPages !== d.document.nb_pages) throw new Error(`Ce fichier a ${fichier.nbPages} page(s), le cours en compte ${d.document.nb_pages}. Choisis le même fichier.`);
+          etapes.marquer(0, 'fait', 'Fichier ouvert');
+          const res = await lirePages(id, fichier, lues, etapes);
+          etapes.marquer(1, res.arret ? 'erreur' : 'fait', `${res.lues} page(s) de plus`);
+          if (res.arret) throw new Error(res.arret);
+        } else {
+          etapes.marquer(0, 'fait', 'Fichier déjà lu');
+          etapes.marquer(1, 'fait', 'Pages déjà lues');
+        }
+        await preparer(id, etapes, 2);
+        message('m-prep', 'Ton cours est prêt.', 'ok');
+        setTimeout(() => aller(`#/cours/${id}`), 1200);
+      } catch (err) {
+        message('m-prep', err.message);
+      }
+    }));
+  }
+
+  /* ======================================================== DÉMARRAGE */
+
+  $('bouton-menu').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const ouvert = $('menu').hidden;
+    $('menu').hidden = !ouvert;
+    $('bouton-menu').setAttribute('aria-expanded', String(ouvert));
+  });
+  document.addEventListener('click', (e) => { if (!$('menu').hidden && !$('menu').contains(e.target)) fermerMenu(); });
+  $('menu').querySelectorAll('[data-aller]').forEach((b) => b.addEventListener('click', () => aller(b.dataset.aller)));
+  $('menu-deconnexion').addEventListener('click', deconnecter);
+  window.addEventListener('hashchange', router);
+
+  etat.jeton = lireStockage(CLE_JETON);
+  try { etat.profil = JSON.parse(lireStockage(CLE_PROFIL) || 'null'); } catch (e) { etat.profil = null; }
+  if (!etat.profil) etat.jeton = null;
+  if (/[?&]compte=1/.test(location.search)) etat.entree = 'compte';
+  habiller();
+  router();
+})();
+</script>
+</body>
+</html>

@@ -15,7 +15,9 @@
 
   Écrans (routage par l'ancre) : #/accueil, #/cours, #/cours/<id>,
   #/quiz, #/fiches, #/resume/<id>, #/lire/<id>/<page>, #/progres,
-  #/abonnement, #/importer, #/preparer/<id>.
+  #/abonnement, #/importer, #/preparer/<id>,
+  #/carte/<id> (carte mentale, sans IA), #/chat/<id> (chat sur le cours,
+  quand le drapeau revision.chat l'ouvre).
 
   Le texte des pages est servi tel quel (pas de PDF stocké) : léger en
   données mobiles. Voir docs/REVISION.md côté serveur.
@@ -165,6 +167,52 @@
   .etapes li.fait::before { border-color: var(--vert); background: var(--vert); }
   .etapes li.erreur { color: var(--rouge); }
   .etapes li.erreur::before { border-color: var(--rouge); background: var(--rouge); }
+
+  /* ---------- signaler une question */
+  .signaler { margin-top: 10px; font-size: .9rem; }
+  .signaler button.lien { background: none; border: 0; color: var(--texte-att); text-decoration: underline; cursor: pointer; padding: 6px 0; min-height: 36px; }
+  textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--bordure); border-radius: 10px; background: #fff; font: inherit; resize: vertical; min-height: 70px; }
+  textarea:focus { outline: 3px solid rgba(201,138,62,.45); outline-offset: 1px; }
+
+  /* ---------- carte mentale : document → sujets → notions */
+  .cm { display: grid; grid-template-columns: minmax(140px, 200px) 1fr; align-items: center; gap: 0; }
+  .cm-racine { background: var(--ardoise); color: var(--craie); border-radius: 14px; padding: 14px; font-family: var(--titres); font-size: 1.05rem; text-align: center; overflow-wrap: anywhere; position: relative; z-index: 1; }
+  .cm-branches { border-left: 2px solid var(--bordure); margin-left: 18px; padding: 4px 0; }
+  .cm-branche { display: grid; grid-template-columns: minmax(150px, 230px) 1fr; align-items: center; position: relative; padding: 6px 0 6px 22px; }
+  .cm-branche::before { content: ''; position: absolute; left: 0; top: 50%; width: 22px; border-top: 2px solid var(--bordure); }
+  .cm-sujet { display: block; width: 100%; text-align: left; border: 2px solid var(--bordure); background: #fff; border-radius: 12px; padding: 10px 12px; cursor: pointer; font-weight: 600; overflow-wrap: anywhere; min-height: 44px; }
+  .cm-sujet small { display: block; font-weight: 400; color: var(--texte-att); }
+  .cm-notions { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 18px; position: relative; }
+  .cm-notions:not(:empty)::before { content: ''; position: absolute; left: 0; top: 50%; width: 14px; border-top: 2px dashed var(--bordure); }
+  .cm-notion { border: 1px solid var(--bordure); background: var(--craie-2); border-radius: 999px; padding: 5px 11px; font-size: .85rem; text-decoration: none; color: var(--texte); overflow-wrap: anywhere; }
+  .cm-branche.maitrise .cm-sujet { border-color: var(--vert); background: var(--vert-pale); }
+  .cm-branche.en_cours .cm-sujet { border-color: var(--ocre); background: #F5EAD7; }
+  .cm-branche.a_revoir .cm-sujet { border-color: var(--rouge); background: var(--rouge-pale); }
+  .cm-branche.maitrise .cm-notion { border-color: rgba(76,122,90,.45); }
+  .cm-branche.en_cours .cm-notion { border-color: rgba(201,138,62,.5); }
+  .cm-branche.a_revoir .cm-notion { border-color: rgba(178,58,46,.4); }
+  .cm-branche.ouverte .cm-sujet { box-shadow: 0 0 0 3px rgba(201,138,62,.3); }
+  .cm-actions { grid-column: 1 / -1; margin-top: 8px; }
+  .legende { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
+  @media (max-width: 640px) {
+    .cm { grid-template-columns: 1fr; }
+    .cm-racine { margin-bottom: 4px; }
+    .cm-branches { margin-left: 14px; }
+    .cm-branche { grid-template-columns: 1fr; padding-left: 18px; }
+    .cm-branche::before { top: 28px; width: 18px; }
+    .cm-notions { padding: 8px 0 0 12px; }
+    .cm-notions:not(:empty)::before { display: none; }
+  }
+
+  /* ---------- chat sur le cours */
+  .bulles { display: flex; flex-direction: column; gap: 10px; }
+  .bulle { max-width: 88%; padding: 11px 14px; border-radius: 14px; overflow-wrap: anywhere; }
+  .bulle.moi { align-self: flex-end; background: var(--ardoise); color: var(--craie); border-bottom-right-radius: 4px; }
+  .bulle.ardoise { align-self: flex-start; background: #fff; border: 1px solid var(--bordure); border-bottom-left-radius: 4px; }
+  .bulle.hors { background: var(--craie-2); color: var(--texte-att); }
+  .bulle .preuve { margin: 8px 0 0; font-size: .88rem; }
+  .saisie-chat { position: sticky; bottom: 0; background: var(--craie); padding: 10px 0 4px; }
+  @media (max-width: 640px) { .saisie-chat { bottom: 62px; } }
 
   .voile { position: fixed; inset: 0; background: rgba(20,28,24,.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
   .voile .carte { max-width: 420px; width: 100%; margin: 0; }
@@ -359,6 +407,8 @@
       case 'resume': return ecranResume(morceaux[1]);
       case 'lire': return ecranLire(morceaux[1], Number(morceaux[2]) || null);
       case 'progres': return ecranProgres();
+      case 'carte': return ecranCarte(morceaux[1]);
+      case 'chat': return ecranChat(morceaux[1]);
       case 'abonnement': return estCompte() ? ecranAbonnement() : aller('#/accueil');
       case 'importer': return estCompte() ? ecranImporter() : aller('#/accueil');
       case 'preparer': return estCompte() ? ecranPreparer(morceaux[1]) : aller('#/accueil');
@@ -615,6 +665,8 @@
           <a class="bouton clair" href="#/fiches/${esc(id)}">Fiches${c.fiches_dues ? ` (${c.fiches_dues})` : ''}</a>
           ${c.resume ? `<a class="bouton clair" href="#/resume/${esc(id)}">Résumé</a>` : ''}
           ${c.pages.length ? `<a class="bouton clair" href="#/lire/${esc(id)}/${c.pages[0]}">Lire le cours</a>` : ''}
+          ${c.sujets.length ? `<a class="bouton clair" href="#/carte/${esc(id)}">Carte mentale</a>` : ''}
+          ${c.chat ? `<a class="bouton clair" href="#/chat/${esc(id)}">Poser une question</a>` : ''}
         </div>
         <div id="m-cours"></div>
       </div>
@@ -719,9 +771,44 @@
       <div class="verdict ${c.juste ? 'juste' : 'fausse'}">${c.juste ? 'Juste !' : 'Pas tout à fait.'}</div>
       ${c.juste ? '' : `<p>La bonne réponse : <strong>${esc(bonne ? bonne.texte : '')}</strong></p>`}
       ${preuve}
-      ${c.explication ? `<p class="discret">${esc(c.explication)}</p>` : ''}`;
+      ${c.explication ? `<p class="discret">${esc(c.explication)}</p>` : ''}
+      ${estCompte() ? '' : `<div class="signaler" id="signaler">${blocSignalement(c)}</div>`}`;
+    if (!estCompte()) brancherSignalement(question, c);
     $('b-suivant').hidden = false;
     $('b-suivant').focus();
+  }
+
+  /* L'élève qui pense qu'une question est fausse la signale : son enseignant
+     la revoit, et la retire ou explique pourquoi elle est juste. */
+  const MOTIFS = { reponse_fausse: 'La bonne réponse est fausse', question_ambigue: 'La question est ambiguë', hors_cours: "Ce n'est pas dans mon cours", autre: 'Autre chose' };
+  function blocSignalement(c) {
+    if (!c.signalee) return '<button class="lien" id="b-signaler" type="button">Cette question te semble fausse ? Signale-la</button>';
+    const sg = c.signalement || { statut: 'ouvert' };
+    if (sg.statut === 'gardee') return `<div class="message info">Tu as signalé cette question. Ton enseignant l'a gardée : « ${esc(sg.reponse || '')} »</div>`;
+    if (sg.statut === 'retiree') return '<div class="message ok">Tu as signalé cette question : ton enseignant l\'a retirée. Merci !</div>';
+    return '<div class="message info">Tu as signalé cette question : ton enseignant va la revoir.</div>';
+  }
+  function brancherSignalement(question, c) {
+    const b = $('b-signaler');
+    if (!b) return;
+    b.addEventListener('click', () => {
+      $('signaler').innerHTML = `
+        <label for="sg-motif">Qu'est-ce qui ne va pas ?</label>
+        <select id="sg-motif">${Object.entries(MOTIFS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select>
+        <label for="sg-commentaire">Un mot pour ton enseignant (facultatif)</label>
+        <textarea id="sg-commentaire" maxlength="300" placeholder="Par exemple : mon cahier dit autre chose page 4."></textarea>
+        <div class="ligne" style="margin-top:8px;"><button class="bouton clair" id="sg-envoyer" type="button">Envoyer le signalement</button><button class="lien" id="sg-annuler" type="button">Annuler</button></div>
+        <div id="m-signaler"></div>`;
+      $('sg-motif').focus();
+      $('sg-annuler').addEventListener('click', () => { $('signaler').innerHTML = blocSignalement(c); brancherSignalement(question, c); });
+      $('sg-envoyer').addEventListener('click', (e) => occuper(e.currentTarget, 'Envoi…', async () => {
+        const r = await api(`/questions/${question.id}/signaler`, { method: 'POST', corps: { motif: $('sg-motif').value, commentaire: $('sg-commentaire').value } });
+        if (!r.ok && r.d.code !== 'deja_signalee') { message('m-signaler', r.d.message); return; }
+        c.signalee = true;
+        c.signalement = { statut: 'ouvert' };
+        $('signaler').innerHTML = `<div class="message ok" role="status">${esc(r.d.message)}</div>`;
+      }));
+    });
   }
 
   async function finQuiz() {
@@ -859,6 +946,136 @@
     try {
       return sur.replace(new RegExp(motif, 'i'), (t) => `<mark>${t}</mark>`);
     } catch (e) { return sur; }
+  }
+
+  /* ======================================================== CARTE MENTALE */
+
+  /* Construite sans IA, à partir des sujets et notions du cours ; chaque
+     sujet prend la couleur de ta maîtrise (d'après tes réponses aux quiz). */
+  async function chargerCours(id) {
+    let c = etat.coursCache.get(id);
+    if (c) return c;
+    const r = await api(`/cours/${id}`);
+    if (!r.ok) { erreurEcran(r.d.message); return null; }
+    c = r.d;
+    etat.coursCache.set(id, c);
+    return c;
+  }
+
+  async function ecranCarte(id) {
+    chargement();
+    etat.coursCache.delete(id);         // la maîtrise change après chaque quiz
+    const c = await chargerCours(id);
+    if (!c) return;
+    ecran.innerHTML = `
+      <a href="#/cours/${esc(id)}" class="petit">← ${esc(c.cours.titre)}</a>
+      <h1 style="margin-top:8px;">Carte mentale</h1>
+      <div class="legende">
+        <span class="pastille maitrise">Maîtrisé</span><span class="pastille en_cours">En cours</span>
+        <span class="pastille a_revoir">À revoir</span><span class="pastille">Pas encore évalué</span>
+      </div>
+      <div class="carte">
+        ${c.sujets.length ? `<div class="cm">
+          <div class="cm-racine">${esc(c.cours.titre)}</div>
+          <div class="cm-branches">${c.sujets.map((s, i) => `
+            <div class="cm-branche ${esc(s.statut)}" data-i="${i}">
+              <button class="cm-sujet" type="button" aria-expanded="false">${esc(s.titre)}<small>${LIBELLES_MAITRISE[s.statut] === 'À découvrir' ? 'Pas encore évalué' : esc(LIBELLES_MAITRISE[s.statut])}${s.total ? ` · ${s.taux} %` : ''}${s.pages && s.pages.length ? ` · p. ${s.pages.join(', ')}` : ''}</small></button>
+              <div class="cm-notions">${(s.notions || []).map((n) => n.pages && n.pages.length && c.pages.includes(n.pages[0])
+                ? `<a class="cm-notion" href="#/lire/${esc(id)}/${n.pages[0]}">${esc(n.titre)}</a>`
+                : `<span class="cm-notion">${esc(n.titre)}</span>`).join('')}</div>
+              <div class="cm-actions" hidden></div>
+            </div>`).join('')}
+          </div></div>` : '<div class="vide">Ce cours n\'a pas encore de sujets.</div>'}
+      </div>
+      <p class="discret petit">Touche un sujet pour t'entraîner dessus ou relire ses pages. Une notion ouvre sa page du cours.</p>`;
+    ecran.querySelectorAll('.cm-branche').forEach((br) => {
+      const s = c.sujets[Number(br.dataset.i)];
+      const bouton = br.querySelector('.cm-sujet');
+      const actions = br.querySelector('.cm-actions');
+      bouton.addEventListener('click', () => {
+        const ouvrir = actions.hidden;
+        ecran.querySelectorAll('.cm-branche').forEach((x) => { x.classList.remove('ouverte'); x.querySelector('.cm-actions').hidden = true; x.querySelector('.cm-sujet').setAttribute('aria-expanded', 'false'); });
+        if (!ouvrir) return;
+        br.classList.add('ouverte');
+        bouton.setAttribute('aria-expanded', 'true');
+        const page = (s.pages || []).find((p) => c.pages.includes(p));
+        actions.innerHTML = `<div class="ligne">
+          ${s.questions ? '<button class="bouton ocre" type="button" data-quiz="1">Quiz sur ce sujet</button>' : '<span class="discret petit">Pas encore de questions validées sur ce sujet.</span>'}
+          ${page ? `<a class="bouton clair" href="#/lire/${esc(id)}/${page}">Relire la page ${page}</a>` : ''}</div>
+          ${s.resume ? `<p class="discret petit" style="margin:8px 0 0;">${esc(s.resume)}</p>` : ''}
+          <div id="m-cm-${Number(br.dataset.i)}"></div>`;
+        actions.hidden = false;
+        const q = actions.querySelector('[data-quiz]');
+        if (q) q.addEventListener('click', () => lancerQuiz({ document_id: id, sujets: [s.id] }, q, `m-cm-${Number(br.dataset.i)}`));
+      });
+    });
+  }
+
+  /* ======================================================== CHAT SUR LE COURS */
+
+  /* Chaque réponse ne cite que les pages de ton cours. Sans preuve dans le
+     cours, Ardoise répond qu'elle ne trouve pas : elle n'invente rien. */
+  function bulleReponse(id, m) {
+    if (m.statut !== 'repondu') {
+      return '<div class="bulle ardoise hors">Je ne trouve pas la réponse dans ton cours. Reformule ta question, ou demande à ton enseignant.</div>';
+    }
+    return `<div class="bulle ardoise">${esc(m.reponse)}${(m.citations || []).map((ct) => `<div class="preuve"><a href="#/lire/${esc(id)}/${ct.page}?c=${encodeURIComponent(ct.citation)}">Page ${ct.page}</a> — « ${esc(ct.citation)} »</div>`).join('')}</div>`;
+  }
+  function texteQuota(q) {
+    if (!q) return '';
+    if (q.periode === 'mois_ecole') return q.restantes ? `${q.restantes} question(s) restantes ce mois-ci pour ton école.` : 'Ton école a utilisé toutes ses questions de ce mois.';
+    return q.restantes ? `${q.restantes} question(s) restantes aujourd'hui.` : 'Plus de questions pour aujourd\'hui : reviens demain !';
+  }
+
+  async function ecranChat(id) {
+    chargement();
+    const c = await chargerCours(id);
+    if (!c) return;
+    const r = await api(`/cours/${id}/chat`);
+    if (!r.ok) return erreurEcran(r.d.message);
+    const d = r.d;
+    if (!d.ouvert) {
+      ecran.innerHTML = `<a href="#/cours/${esc(id)}" class="petit">← ${esc(c.cours.titre)}</a>
+        <div class="carte" style="margin-top:10px;"><h2>Poser une question</h2><p class="discret">${esc(d.raison || 'Le chat sur le cours n\'est pas ouvert.')}</p>
+        <a class="bouton clair" href="#/cours/${esc(id)}">Retour au cours</a></div>`;
+      return;
+    }
+    ecran.innerHTML = `
+      <a href="#/cours/${esc(id)}" class="petit">← ${esc(c.cours.titre)}</a>
+      <h1 style="margin-top:8px;">Poser une question</h1>
+      <p class="discret petit">Ardoise répond avec ton cours, et te montre la page qui le prouve.</p>
+      <div class="bulles" id="bulles">${d.messages.map((m) => `<div class="bulle moi">${esc(m.question)}</div>${bulleReponse(id, m)}`).join('')
+        || '<div class="vide" id="chat-vide">Par exemple : « Où se déroule la photosynthèse ? »</div>'}</div>
+      <div class="saisie-chat">
+        <label for="chat-question" class="petit" style="margin-top:6px;">Ta question sur ce cours</label>
+        <textarea id="chat-question" maxlength="500" rows="2" placeholder="Écris ta question…"></textarea>
+        <div class="entre" style="margin-top:8px;"><span class="discret petit" id="chat-quota">${esc(texteQuota(d.quota))}</span>
+          <button class="bouton ocre" id="chat-envoyer" type="button" ${d.quota && !d.quota.restantes ? 'disabled' : ''}>Envoyer</button></div>
+        <div id="m-chat"></div>
+      </div>`;
+    let quota = d.quota;
+    const envoyer = async () => {
+      const champ = $('chat-question');
+      if ($('chat-envoyer').disabled) return;
+      const question = champ.value.trim();
+      if (question.length < 3) { message('m-chat', 'Écris ta question sur le cours.'); return; }
+      await occuper($('chat-envoyer'), 'Ardoise cherche…', async () => {
+        message('m-chat', '');
+        const rep = await api(`/cours/${id}/chat`, { method: 'POST', corps: { question } });
+        if (!rep.ok) { message('m-chat', rep.d.message, rep.status === 429 ? 'info' : 'erreur'); return; }
+        if ($('chat-vide')) $('chat-vide').remove();
+        $('bulles').insertAdjacentHTML('beforeend', `<div class="bulle moi">${esc(rep.d.message.question)}</div>${bulleReponse(id, rep.d.message)}`);
+        // Ce que l'élève a tapé pendant la réponse reste dans le champ.
+        if (champ.value.trim() === question) champ.value = '';
+        quota = rep.d.quota;
+        $('chat-quota').textContent = texteQuota(quota);
+        $('bulles').lastElementChild.scrollIntoView({ block: 'nearest' });
+      });
+      // `occuper` rend le bouton : il reste fermé si le plafond est atteint.
+      if ($('chat-envoyer')) $('chat-envoyer').disabled = Boolean(quota && !quota.restantes);
+    };
+    $('chat-envoyer').addEventListener('click', envoyer);
+    $('chat-question').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); envoyer(); } });
   }
 
   /* ======================================================== PROGRÈS */

@@ -294,6 +294,18 @@
         <div id="message-import"></div>
       </div>
 
+      <!-- Phase 3 : les élèves signalent une question validée qui leur semble fausse. -->
+      <div class="carte" id="carte-signalements" hidden>
+        <h2>Signalements des élèves <span class="compteur" id="n-signalements" style="margin-left:6px;"></span></h2>
+        <p class="aide">Un élève pense qu’une question validée est fausse. Retirez-la de la banque, ou gardez-la en expliquant pourquoi elle est juste : l’élève verra votre réponse dans sa correction.</p>
+        <div class="onglets">
+          <button type="button" class="onglet actif" data-sstatut="ouvert">À trancher</button>
+          <button type="button" class="onglet" data-sstatut="traite">Traités</button>
+        </div>
+        <div id="message-signalements"></div>
+        <div id="liste-signalements"></div>
+      </div>
+
       <div id="liste-documents" class="liste-docs"></div>
     </section>
 
@@ -684,6 +696,7 @@
     etat.cours = c.ok ? c.donnees.cours : [];
     remplirCours();
     $('vue-liste').hidden = false;
+    if (r.donnees.signalements_ouverts) chargerSignalements();
     const id = new URLSearchParams(location.search).get('document');
     if (id) ouvrirDocument(id); else chargerDocuments();
   }
@@ -1188,6 +1201,80 @@
       </article>`;
   }
 
+  /* ------------------------------------------- Signalements des élèves */
+  const MOTIFS_SIGNALEMENT = { reponse_fausse: 'Réponse fausse', question_ambigue: 'Question ambiguë', hors_cours: 'Hors du cours', autre: 'Autre' };
+
+  async function chargerSignalements() {
+    $('carte-signalements').hidden = false;
+    const statut = etat.ongletSignalements || 'ouvert';
+    document.querySelectorAll('.onglet[data-sstatut]').forEach((o) => o.classList.toggle('actif', o.dataset.sstatut === statut));
+    const zone = $('liste-signalements');
+    zone.innerHTML = '<p class="etat-vide"><span class="spinner"></span>Chargement…</p>';
+    const r = await lire(appelApi(`/revision/signalements?statut=${statut === 'traite' ? 'traite' : 'ouvert'}`));
+    if (!r.ok) { zone.innerHTML = ''; message('message-signalements', r.donnees.message, 'erreur'); return; }
+    $('n-signalements').textContent = r.donnees.ouverts ? `${r.donnees.ouverts} à trancher` : 'à jour';
+    $('n-signalements').classList.toggle('plein', Boolean(r.donnees.ouverts));
+    const liste = r.donnees.signalements;
+    if (!liste.length) {
+      zone.innerHTML = `<p class="etat-vide">${statut === 'traite' ? 'Aucun signalement traité pour l’instant.' : 'Tout est tranché. Merci !'}</p>`;
+      return;
+    }
+    zone.innerHTML = liste.map(carteSignalement).join('');
+  }
+
+  function carteSignalement(x) {
+    const ouverts = x.details.filter((d) => d.statut === 'ouvert');
+    const options = (x.options || []).map((o) => `
+      <li class="${o.juste ? 'juste' : ''}">${o.juste ? '<span class="marque-juste">✓</span>' : ''}${esc(o.texte)}
+        ${o.citation ? `<div class="preuve">p. ${esc(o.page)} — « ${esc(o.citation)} »</div>` : ''}</li>`).join('');
+    const details = x.details.map((d) => `
+      <li style="margin-bottom:6px;"><strong>${esc(d.eleve || 'Un élève')}</strong> · ${esc(MOTIFS_SIGNALEMENT[d.motif] || d.motif)} · <span class="aide">${esc(libelleDate(d.created_at))}</span>
+        ${d.commentaire ? `<div>« ${esc(d.commentaire)} »</div>` : ''}
+        ${d.statut !== 'ouvert' ? `<div class="aide">${d.statut === 'retiree' ? 'Question retirée.' : `Gardée : ${esc(d.reponse || '')}`}</div>` : ''}</li>`).join('');
+    const id = esc(x.question_id);
+    return `
+      <article class="question" id="sg-${id}">
+        <div class="entete-q">
+          <span class="pastille ${ouverts.length ? 'ko' : 'ok'}">${x.signalements} signalement(s)</span>
+          <span class="pastille">${esc(x.document)}</span>
+          ${x.classe ? `<span class="pastille">${esc(x.classe)}${x.cours ? ` · ${esc(x.cours)}` : ''}</span>` : ''}
+          ${x.statut_question === 'retiree' ? '<span class="pastille">Retirée</span>' : ''}
+        </div>
+        <div class="enonce">${esc(x.enonce)}</div>
+        <ul class="options">${options}</ul>
+        ${x.explication ? `<div class="explication">${esc(x.explication)}</div>` : ''}
+        <ul style="margin:10px 0; padding-left:18px; font-size:.86rem;">${details}</ul>
+        ${ouverts.length ? `<div class="actions-q">
+          <button type="button" class="bouton bouton-danger bouton-petit" data-sg-action="retirer" data-id="${id}">Retirer la question</button>
+          <button type="button" class="bouton bouton-secondaire bouton-petit" data-sg-action="garder" data-id="${id}">La garder</button>
+          <button type="button" class="bouton bouton-secondaire bouton-petit" data-sg-ouvrir="${esc(x.document_id)}">Ouvrir le cours</button>
+        </div>
+        <div class="champ" data-sg-garder="${id}" hidden style="margin-top:10px;">
+          <label for="sg-rep-${id}">Votre réponse à l’élève</label>
+          <textarea id="sg-rep-${id}" maxlength="300" placeholder="Par exemple : la page 2 le dit bien, relis la deuxième phrase."></textarea>
+          <button type="button" class="bouton bouton-principal bouton-petit" data-sg-action="envoyer" data-id="${id}" style="margin-top:8px;">Garder la question et répondre</button>
+        </div>` : ''}
+        <div id="m-sg-${id}"></div>
+      </article>`;
+  }
+
+  async function trancherSignalement(action, id, bouton) {
+    if (action === 'garder') {
+      const zone = document.querySelector(`[data-sg-garder="${id}"]`);
+      zone.hidden = !zone.hidden;
+      if (!zone.hidden) $(`sg-rep-${id}`).focus();
+      return;
+    }
+    if (action === 'retirer' && !(await window.ArdoiseUI.confirmer('Retirer cette question ? Vos élèves ne la verront plus ; vous pourrez la remettre à relire depuis le cours.', { libelleValider: 'Retirer' }))) return;
+    const corps = action === 'retirer' ? { action: 'retirer' } : { action: 'garder', reponse: $(`sg-rep-${id}`).value };
+    await occuper(bouton, '…', async () => {
+      const r = await lire(appelApi(`/revision/questions/${id}/signalements`, { method: 'POST', ...json(corps) }));
+      if (!r.ok) { message(`m-sg-${id}`, r.donnees.message, 'erreur'); return; }
+      message('message-signalements', r.donnees.message, 'succes');
+      await chargerSignalements();
+    });
+  }
+
   async function actionQuestion(action, id, bouton) {
     if (action === 'corriger') { ouvrirEdition(id); return; }
     // Trois appels écrits en entier : l'audit du contrat d'API vérifie chaque chemin.
@@ -1574,6 +1661,17 @@
     if (r) { renommerSujet(r.dataset.renommerSujet, r); return; }
     const x = e.target.closest('[data-retirer-sujet]');
     if (x) retirerSujet(x.dataset.retirerSujet, x);
+  });
+  document.querySelectorAll('.onglet[data-sstatut]').forEach((o) => o.addEventListener('click', () => {
+    etat.ongletSignalements = o.dataset.sstatut;
+    message('message-signalements', '');
+    chargerSignalements();
+  }));
+  $('liste-signalements').addEventListener('click', (e) => {
+    const o = e.target.closest('[data-sg-ouvrir]');
+    if (o) { ouvrirDocument(o.dataset.sgOuvrir); return; }
+    const a = e.target.closest('[data-sg-action]');
+    if (a) trancherSignalement(a.dataset.sgAction, a.dataset.id, a);
   });
   document.querySelectorAll('.onglet[data-statut]').forEach((o) => o.addEventListener('click', () => { etat.onglet = o.dataset.statut; chargerQuestions(); }));
   $('liste-questions').addEventListener('click', (e) => {

@@ -483,6 +483,10 @@
     demonstrations: async () => {
       const d = await SA.api('/super-admin/demonstrations-resume');
       return { n: Number(d.a_verifier) || 0, ton: 'attention' };
+    },
+    revision: async () => {
+      const d = await SA.api('/super-admin/revision/souscriptions?filtre=a_traiter');
+      return { n: Number((d.stats || {}).a_verifier) || 0, ton: 'attention' };
     }
   };
 
@@ -497,7 +501,9 @@
           renouvellements: c(d.renouvellements, 'attention'),
           tickets: d.tickets ? { n: Number(d.tickets.ouverts) || 0, ton: Number(d.tickets.urgents) ? 'danger' : 'info' } : null,
           prospects: c(d.prospects, 'info'),
-          demonstrations: c(d.demonstrations, 'attention')
+          demonstrations: c(d.demonstrations, 'attention'),
+          // Absent d'un serveur plus ancien : pas de pastille plutôt qu'un zéro.
+          revision: c(d.revision, 'attention')
         };
       } catch (err) {
         if (err.statut !== 404) throw err;
@@ -556,7 +562,7 @@
         majCompteurs(await lireCompteurs());
       } catch (err) {
         // Mesure impossible : pas de pastille plutôt qu'un zéro rassurant.
-        majCompteurs({ renouvellements: null, tickets: null, prospects: null, demonstrations: null });
+        majCompteurs({ renouvellements: null, tickets: null, prospects: null, demonstrations: null, revision: null });
       }
     }
     minuteur = setTimeout(chargerCompteurs, 5 * 60 * 1000);

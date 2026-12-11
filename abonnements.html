@@ -268,6 +268,16 @@
             <div id="depot-disponibilite" class="aide"></div>
             <button type="button" class="bouton bouton-principal" id="btn-depot">Continuer avec le dépôt</button>
           </div>
+          <!-- Paiement en ligne (SasPay) : masqué tant que le serveur ne
+               l'annonce pas disponible (`en_ligne.disponible`). -->
+          <div class="mode-carte mode-en-ligne cache" id="mode-en-ligne">
+            <div class="mode-icone" aria-hidden="true">✓</div>
+            <div class="mode-badge">Activation immédiate</div>
+            <h3>Payer en ligne</h3>
+            <p>Réglez sur la page sécurisée SasPay avec Orange Money, Airtel Money, M-Pesa ou une carte bancaire. L’abonnement s’active dès la confirmation, sans référence à saisir.</p>
+            <div id="en-ligne-disponibilite" class="aide"></div>
+            <button type="button" class="bouton bouton-principal" id="btn-en-ligne">Payer en ligne</button>
+          </div>
           <div class="mode-carte">
             <div class="mode-icone" aria-hidden="true">↗</div>
             <h3>Demander un agent</h3>

@@ -17,7 +17,8 @@
   #/quiz, #/fiches, #/resume/<id>, #/lire/<id>/<page>, #/progres,
   #/abonnement, #/importer, #/preparer/<id>,
   #/carte/<id> (carte mentale, sans IA), #/chat/<id> (chat sur le cours,
-  quand le drapeau revision.chat l'ouvre).
+  quand le drapeau revision.chat l'ouvre), #/defis et #/defi/<id> (défis
+  entre camarades de classe, élèves seulement, sans IA).
 
   Le texte des pages est servi tel quel (pas de PDF stocké) : léger en
   données mobiles. Voir docs/REVISION.md côté serveur.
@@ -132,6 +133,17 @@
   .option:hover:not(:disabled) { border-color: var(--ocre); }
   .option.juste { border-color: var(--vert); background: var(--vert-pale); }
   .option.fausse { border-color: var(--rouge); background: var(--rouge-pale); }
+  .option.choisie { border-color: var(--ocre); background: #FBF3E6; }
+  /* ---------- défis */
+  .defi-carte { display: block; color: inherit; text-decoration: none; }
+  .defi-carte:hover { border-color: var(--ocre); }
+  .classement { width: 100%; border-collapse: collapse; }
+  .classement td { padding: 8px 6px; border-bottom: 1px solid var(--bordure); }
+  .classement tr.moi td { font-weight: 700; background: #FBF3E6; }
+  .classement td.rang { width: 2.4em; color: var(--ocre-dark); font-weight: 700; }
+  .classement td.score { text-align: right; white-space: nowrap; }
+  .correction-defi { border-left: 4px solid var(--vert); }
+  .correction-defi.faux { border-left-color: var(--rouge); }
   .option:disabled { cursor: default; }
   .preuve { border-left: 4px solid var(--ocre); background: var(--craie-2); padding: 10px 12px; border-radius: 0 10px 10px 0; margin: 10px 0; font-size: .95rem; }
   .preuve a { font-weight: 600; }
@@ -231,6 +243,7 @@
   <div class="menu" id="menu" hidden>
     <button data-aller="#/abonnement" id="menu-abonnement" hidden>Mon abonnement</button>
     <button data-aller="#/importer" id="menu-importer" hidden>Importer un cours</button>
+    <button data-aller="#/defis" id="menu-defis" hidden>Défis entre camarades</button>
     <button id="menu-deconnexion">Se déconnecter</button>
   </div>
 </header>
@@ -381,6 +394,7 @@
     $('bouton-menu').hidden = !connecte;
     $('menu-abonnement').hidden = !estCompte();
     $('menu-importer').hidden = !estCompte();
+    $('menu-defis').hidden = !connecte || estCompte();
     const p = etat.profil;
     $('qui').textContent = !p ? '' : p.type === 'eleve'
       ? `${p.prenom || ''} · ${p.classe || ''}`.trim()
@@ -409,6 +423,8 @@
       case 'progres': return ecranProgres();
       case 'carte': return ecranCarte(morceaux[1]);
       case 'chat': return ecranChat(morceaux[1]);
+      case 'defis': return estCompte() ? aller('#/accueil') : ecranDefis();
+      case 'defi': return estCompte() ? aller('#/accueil') : ecranDefi(morceaux[1]);
       case 'abonnement': return estCompte() ? ecranAbonnement() : aller('#/accueil');
       case 'importer': return estCompte() ? ecranImporter() : aller('#/accueil');
       case 'preparer': return estCompte() ? ecranPreparer(morceaux[1]) : aller('#/accueil');
@@ -624,6 +640,7 @@
           : `<div class="vide">${a.cours.length ? 'Tout est à jour. Lance un quiz pour aller plus loin !' : (estCompte() ? 'Importe ton premier cours pour commencer.' : 'Tes enseignants n\'ont pas encore publié de cours pour ta classe.')}</div>`}</div>
         ${estCompte() && !a.cours.length ? '<a class="bouton ocre" href="#/importer">Importer un cours</a>' : ''}
       </div>
+      ${!estCompte() && a.cours.length ? '<div class="carte"><div class="entre"><div><strong>Défis entre camarades</strong><div class="discret petit">Lance un défi à ta classe, ou relève ceux de tes camarades.</div></div><a class="bouton clair" href="#/defis">Défis</a></div></div>' : ''}
       ${ch ? `<div class="carte"><div class="entre"><div><strong>${esc(ch.droits.libelle)}</strong><div class="discret petit">${ch.utilises} chapitre(s) utilisé(s) sur ${ch.limite}${ch.droits.fin ? ` · jusqu'au ${new Date(ch.droits.fin).toLocaleDateString('fr-FR')}` : ' ce mois-ci'}</div></div><a class="bouton clair" href="#/abonnement">Abonnement</a></div></div>` : ''}
       <h2 style="margin-top:20px;">Mes cours</h2>
       <div class="grille" id="liste-cours">${a.cours.map(carteCours).join('') || '<div class="vide">Aucun cours pour l\'instant.</div>'}</div>`;
@@ -667,6 +684,7 @@
           ${c.pages.length ? `<a class="bouton clair" href="#/lire/${esc(id)}/${c.pages[0]}">Lire le cours</a>` : ''}
           ${c.sujets.length ? `<a class="bouton clair" href="#/carte/${esc(id)}">Carte mentale</a>` : ''}
           ${c.chat ? `<a class="bouton clair" href="#/chat/${esc(id)}">Poser une question</a>` : ''}
+          ${!estCompte() && c.questions >= 3 ? `<button class="bouton clair" id="b-defier" type="button">Défier ma classe</button>` : ''}
         </div>
         <div id="m-cours"></div>
       </div>
@@ -688,6 +706,7 @@
     $('b-quiz').addEventListener('click', (e) => lancerQuiz({ document_id: id }, e.currentTarget));
     $('b-erreurs').addEventListener('click', (e) => lancerQuiz({ document_id: id, mode: 'erreurs' }, e.currentTarget, 'm-cours'));
     ecran.querySelectorAll('[data-sujet]').forEach((b) => b.addEventListener('click', () => lancerQuiz({ document_id: id, sujets: [b.dataset.sujet] }, b)));
+    if ($('b-defier')) $('b-defier').addEventListener('click', (e) => lancerDefi(id, 10, e.currentTarget, 'm-cours'));
     if (c.cours.personnel) {
       const enrichir = async (bouton, chemin, corps, ok) => occuper(bouton, 'L\'IA travaille…', async () => {
         message('m-enrichir', '');
@@ -1024,7 +1043,146 @@
   function texteQuota(q) {
     if (!q) return '';
     if (q.periode === 'mois_ecole') return q.restantes ? `${q.restantes} question(s) restantes ce mois-ci pour ton école.` : 'Ton école a utilisé toutes ses questions de ce mois.';
-    return q.restantes ? `${q.restantes} question(s) restantes aujourd'hui.` : 'Plus de questions pour aujourd\'hui : reviens demain !';
+    const plus = q.option_famille ? ' · Révision Plus' : '';
+    return q.restantes ? `${q.restantes} question(s) restantes aujourd'hui${plus}.` : `Plus de questions pour aujourd'hui${plus} : reviens demain !`;
+  }
+
+  /* ======================================================== DÉFIS (phase 4, élèves) */
+
+  function dateCourte(v) { return new Date(v).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); }
+
+  async function lancerDefi(documentId, nombre, bouton, zoneMessage) {
+    await occuper(bouton, 'Lancement…', async () => {
+      const r = await api('/defis', { method: 'POST', corps: { document_id: documentId, nombre } });
+      if (!r.ok) { message(zoneMessage, r.d.message, r.status === 429 ? 'info' : 'erreur'); return; }
+      aller(`#/defi/${r.d.defi.id}`);
+    });
+  }
+
+  async function ecranDefis() {
+    chargement();
+    const [r, cr] = await Promise.all([api('/defis'), api('/cours')]);
+    if (!r.ok) return erreurEcran(r.d.message);
+    const cours = cr.ok ? cr.d.cours.filter((c) => c.statut === 'pret' && c.questions >= 3) : [];
+    const R = r.d.regles;
+    const carte = (f) => `<a class="carte defi-carte" href="#/defi/${esc(f.id)}">
+        <div class="entre"><strong>${esc(f.cours)}</strong>${f.joue ? `<span class="pastille maitrise">${f.mes_bonnes} / ${f.mon_total}</span>`
+          : (f.expire ? '<span class="pastille">Terminé</span>' : '<span class="pastille en_cours">À relever</span>')}</div>
+        <div class="discret petit">${f.sujet ? `${esc(f.sujet)} · ` : ''}lancé par ${esc(f.auteur)} · ${f.questions} questions · ${f.joueurs} joueur(s)${f.expire ? '' : ` · jusqu'au ${esc(dateCourte(f.expire_le))}`}</div>
+      </a>`;
+    ecran.innerHTML = `
+      <h1>Défis entre camarades</h1>
+      <p class="discret petit">Les mêmes questions pour toute la classe, validées par vos enseignants. Une seule partie chacun, ${R.duree_jours} jours pour jouer. Le classement montre le prénom et l'initiale du nom.</p>
+      <div class="carte"><h3>Lancer un défi</h3>
+        ${cours.length ? `<label for="df-cours">Cours</label>
+          <select id="df-cours">${cours.map((c) => `<option value="${esc(c.id)}">${esc(c.titre)}${c.cours ? ` — ${esc(c.cours)}` : ''}</option>`).join('')}</select>
+          <label for="df-nombre" style="margin-top:10px;">Nombre de questions</label>
+          <select id="df-nombre">${[5, 10, 15].map((n) => `<option value="${n}" ${n === R.defaut ? 'selected' : ''}>${n}</option>`).join('')}</select>
+          <div class="ligne" style="margin-top:12px;"><button class="bouton ocre" id="df-lancer" type="button">Lancer le défi</button></div>`
+        : '<div class="vide">Aucun cours n\'a encore assez de questions validées pour un défi.</div>'}
+        <div id="m-defis"></div>
+      </div>
+      <h2 style="margin-top:20px;">Défis de ta classe</h2>
+      <div class="grille">${r.d.defis.map(carte).join('') || '<div class="vide">Pas encore de défi. Lance le premier !</div>'}</div>`;
+    if ($('df-lancer')) $('df-lancer').addEventListener('click', () => lancerDefi($('df-cours').value, Number($('df-nombre').value), $('df-lancer'), 'm-defis'));
+  }
+
+  async function ecranDefi(id) {
+    chargement();
+    const r = await api(`/defis/${encodeURIComponent(id || '')}`);
+    if (!r.ok) return erreurEcran(r.d.message);
+    const d = r.d;
+    if (d.etat === 'a_jouer') {
+      etat.defi = { id: d.defi.id, defi: d.defi, questions: d.questions, index: 0, choix: {}, debut: Date.now() };
+      return ecranDefiAccueil();
+    }
+    afficherResultatDefi(d.defi, d.resultat, d.classement, d.corrections, d.etat);
+  }
+
+  function ecranDefiAccueil() {
+    const D = etat.defi;
+    ecran.innerHTML = `
+      <a href="#/defis" class="petit">← Défis</a>
+      <div class="carte sombre" style="margin-top:8px;">
+        <h2 style="margin:0;">${esc(D.defi.cours)}</h2>
+        <div class="petit" style="opacity:.85;">${D.defi.sujet ? `${esc(D.defi.sujet)} · ` : ''}défi lancé par ${esc(D.defi.auteur)} · ${D.questions.length} questions</div>
+      </div>
+      <div class="carte"><p style="margin-top:0;">Une seule partie : tes réponses comptent quand tu termines. Le score passe avant la vitesse, la vitesse départage les égalités. La correction, avec la page du cours, s'affiche à la fin.</p>
+        <button class="bouton ocre" id="b-commencer" type="button">Commencer</button></div>`;
+    $('b-commencer').addEventListener('click', () => { etat.defi.debut = Date.now(); questionDefi(); });
+  }
+
+  function questionDefi() {
+    const D = etat.defi;
+    const q = D.questions[D.index];
+    const dernier = D.index + 1 >= D.questions.length;
+    ecran.innerHTML = `
+      <div class="entre petit discret"><span>${esc(D.defi.cours)}</span><span>Question ${D.index + 1} / ${D.questions.length}</span></div>
+      <div class="progression"><div style="width:${(D.index / D.questions.length) * 100}%"></div></div>
+      <div class="carte">
+        ${q.sujet ? `<span class="pastille">${esc(q.sujet)}</span>` : ''}
+        <h2 style="margin-top:10px;">${esc(q.enonce)}</h2>
+        <div id="options">${q.options.map((o) => `<button class="option ${D.choix[q.id] === o.i ? 'choisie' : ''}" data-i="${o.i}" type="button">${esc(o.texte)}</button>`).join('')}</div>
+      </div>
+      <div class="ligne" style="justify-content:space-between;">
+        <button class="bouton clair" id="b-precedent" type="button" ${D.index ? '' : 'hidden'}>Précédente</button>
+        <button class="bouton ocre" id="b-suivant" type="button" ${D.choix[q.id] === undefined ? 'disabled' : ''}>${dernier ? 'Terminer et voir mon score' : 'Question suivante'}</button>
+      </div>
+      <div id="m-defi"></div>`;
+    ecran.querySelectorAll('.option').forEach((b) => b.addEventListener('click', () => {
+      D.choix[q.id] = Number(b.dataset.i);
+      ecran.querySelectorAll('.option').forEach((x) => x.classList.toggle('choisie', x === b));
+      $('b-suivant').disabled = false;
+    }));
+    $('b-precedent').addEventListener('click', () => { D.index -= 1; questionDefi(); });
+    $('b-suivant').addEventListener('click', async () => {
+      if (!dernier) { D.index += 1; questionDefi(); return; }
+      await occuper($('b-suivant'), 'Correction…', async () => {
+        const reponses = D.questions.map((x) => ({ question_id: x.id, choix: D.choix[x.id] })).filter((x) => x.choix !== undefined);
+        const duree = Math.max(1, Math.round((Date.now() - D.debut) / 1000));
+        const res = await api(`/defis/${D.id}/jouer`, { method: 'POST', corps: { reponses, duree_s: duree } });
+        if (!res.ok) { message('m-defi', res.d.message); return; }
+        const enonces = new Map(D.questions.map((x) => [x.id, x]));
+        const corrections = res.d.corrections.map((c) => ({ ...c, enonce: (enonces.get(c.id) || {}).enonce, sujet: (enonces.get(c.id) || {}).sujet }));
+        etat.defi = null;
+        afficherResultatDefi(D.defi, res.d.resultat, res.d.classement, corrections, 'joue');
+      });
+    });
+  }
+
+  function dureeTexte(s) { return s >= 60 ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s` : `${s} s`; }
+
+  function afficherResultatDefi(defi, resultat, classement, corrections, etatDefi) {
+    const moi = classement.find((x) => x.moi);
+    ecran.innerHTML = `
+      <a href="#/defis" class="petit">← Défis</a>
+      <div class="carte sombre" style="margin-top:8px;">
+        <h2 style="margin:0;">${esc(defi.cours)}</h2>
+        <div class="petit" style="opacity:.85;">${defi.sujet ? `${esc(defi.sujet)} · ` : ''}défi lancé par ${esc(defi.auteur)}${etatDefi === 'expire' ? ' · terminé' : ` · jusqu'au ${esc(dateCourte(defi.expire_le))}`}</div>
+        ${resultat ? `<div class="chiffres">
+          <div><strong>${resultat.bonnes} / ${resultat.total}</strong><span class="petit">bonnes réponses</span></div>
+          <div><strong>${moi ? `${moi.rang}${moi.rang === 1 ? 'er' : 'e'}` : '—'}</strong><span class="petit">sur ${classement.length}</span></div>
+          <div><strong>${esc(dureeTexte(resultat.duree_s))}</strong><span class="petit">temps</span></div></div>`
+          : '<p class="petit" style="margin-bottom:0;">Tu n\'as pas joué ce défi.</p>'}
+      </div>
+      <div class="carte"><h3>Classement</h3>
+        ${classement.length ? `<table class="classement"><tbody>${classement.map((x) => `<tr class="${x.moi ? 'moi' : ''}"><td class="rang">${x.rang}</td><td>${esc(x.nom)}</td><td class="score">${x.bonnes} / ${x.total} · ${esc(dureeTexte(x.duree_s))}</td></tr>`).join('')}</tbody></table>`
+          : '<div class="vide">Personne n\'a encore joué.</div>'}
+        <p class="discret petit" style="margin-bottom:0;">Partage le défi à tes camarades : il est dans leur liste « Défis », sur leur téléphone.</p>
+      </div>
+      ${corrections.length ? `<h2>Correction</h2>${corrections.map((c, i) => {
+        const bonne = c.options[c.bonne] || {};
+        const choisie = c.choix !== null && c.choix !== undefined ? c.options[c.choix] : null;
+        return `<div class="carte correction-defi ${c.juste ? '' : 'faux'}">
+          <div class="discret petit">Question ${i + 1}${c.sujet ? ` · ${esc(c.sujet)}` : ''}</div>
+          <strong>${esc(c.enonce || '')}</strong>
+          <div class="petit" style="margin-top:6px;">${c.sans_reponse ? 'Pas de réponse.' : (c.juste ? 'Juste !' : `Ta réponse : ${esc(choisie ? choisie.texte : '')}`)}</div>
+          ${c.juste ? '' : `<div class="petit">Bonne réponse : <strong>${esc(bonne.texte || '')}</strong></div>`}
+          ${bonne.page ? `<div class="preuve"><a href="#/lire/${esc(defi.document_id)}/${bonne.page}?c=${encodeURIComponent(bonne.citation || '')}">Page ${bonne.page}</a> — « ${esc(bonne.citation || '')} »</div>` : ''}
+          ${c.explication ? `<div class="discret petit">${esc(c.explication)}</div>` : ''}
+        </div>`;
+      }).join('')}` : ''}
+      <div class="ligne"><a class="bouton clair" href="#/defis">Tous les défis</a><a class="bouton clair" href="#/cours/${esc(defi.document_id)}">Le cours</a></div>`;
   }
 
   async function ecranChat(id) {

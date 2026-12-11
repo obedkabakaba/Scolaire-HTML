@@ -1,4 +1,7 @@
-/* Super Admin — Ardoise Révision · abonnements des comptes personnels.
+/* Super Admin — Ardoise Révision · abonnements des comptes personnels et
+ * option famille « Révision Plus » (payée par un parent pour son enfant,
+ * depuis l'espace famille du site de l'école ; une commission revient à
+ * l'école, voir super-admin-vues-revision-commissions.js).
  *
  * Les comptes personnels du portail reviser.html paient par dépôt Mobile Money
  * et recopient la référence du SMS. Le relais rapproche seul les paiements
@@ -59,7 +62,24 @@
     catch (e) { return '—'; }
   }
 
-  function nomCompte(l) { return [l.prenom, l.nom].filter(Boolean).join(' ') || 'Compte sans nom'; }
+  function nomCompte(l) {
+    var nom = [l.prenom, l.nom].filter(Boolean).join(' ');
+    return nom || (l.type === 'famille' ? 'Élève sans nom' : 'Compte sans nom');
+  }
+
+  var TYPES = [
+    { cle: '', titre: 'Tous les abonnés' },
+    { cle: 'compte', titre: 'Comptes personnels' },
+    { cle: 'famille', titre: 'Familles (Révision Plus)' }
+  ];
+
+  /** Sous le nom : le téléphone d'un compte, l'école et la classe d'un élève. */
+  function identite(l) {
+    if (l.type === 'famille') {
+      return [l.ecole_nom, l.classe_nom, l.matricule].filter(Boolean).join(' · ') || '—';
+    }
+    return telephone(l.telephone);
+  }
 
   /** 243812345678 → +243 812 345 678 */
   function telephone(t) {
@@ -121,14 +141,26 @@
         + '<button class="sa-bouton sa-bouton-petit sa-bouton-secondaire" data-copier="' + esc(tel) + '">Copier</button></span>'
       : '';
 
-    var corps =
-      bloc('Compte', [
+    var famille = s.type === 'famille', c = r.commission;
+    var corps = famille
+      ? bloc('Élève (option famille)', [
+        ['Nom', nomCompte(s)],
+        ['École', s.ecole_nom],
+        ['Classe', s.classe_nom],
+        s.matricule ? ['Matricule', '<span class="sa-mono">' + esc(s.matricule) + '</span>', true] : null,
+        ['30 derniers jours', (u.jours_actifs || 0) + ' jour(s) actif(s) · ' + (u.questions || 0) + ' question(s) · ' + (u.chat_plus || 0) + ' question(s) au chat Plus'],
+        c ? ['Commission école', montant(c.montant, c.devise) + ' (' + esc(String(c.taux).replace('.', ',')) + ' %) · '
+          + esc(c.statut === 'deduite' ? 'déduite le ' + jour(c.traite_le) : c.statut === 'annulee' ? 'annulée' : 'à déduire'), true]
+          : ['Commission école', 'Calculée à l’activation de l’abonnement']
+      ])
+      : bloc('Compte', [
         ['Nom', nomCompte(s)],
         ['Téléphone', esc(telephone(s.telephone)) + actionsTel, true],
         ['Niveau', s.niveau],
         ['Inscrit le', u.inscrit_le ? jour(u.inscrit_le) : null],
         ['Cours importés', String(u.cours || 0) + ' · ' + (u.chapitres || 0) + ' chapitre(s) utilisé(s)']
-      ])
+      ]);
+    corps = corps
       + bloc('Paiement', [
         ['Formule', s.libelle + ' · ' + s.duree_jours + ' jours'],
         ['Montant attendu', '<strong>' + montant(s.montant, s.devise) + '</strong>', true],
@@ -152,7 +184,7 @@
         ])
         : '')
       + (r.historique && r.historique.length
-        ? '<section class="sa-fiche-bloc"><h4>Autres paiements de ce compte</h4><ul class="sa-fiche-histo">'
+        ? '<section class="sa-fiche-bloc"><h4>' + (famille ? 'Autres paiements pour cet élève' : 'Autres paiements de ce compte') + '</h4><ul class="sa-fiche-histo">'
           + r.historique.map(function (h) {
             return '<li>' + esc(jour(h.created_at)) + ' — ' + esc(h.libelle) + ' · ' + montant(h.montant, h.devise)
               + ' · ' + esc(LIB[h.statut] || h.statut)
@@ -206,8 +238,9 @@
         + '<label class="sa-champ"><span>Note interne' + (alerte ? ' (obligatoire, ' + NOTE_ALERTE_MIN + ' caractères au moins)' : ' (facultative)')
         + '</span><textarea id="rev-note" rows="2" maxlength="500"'
         + (alerte ? ' placeholder="Ex. Complément reçu en espèces au bureau"' : '') + '></textarea></label>'
-      : '<p class="sa-texte">Le motif s’affiche sur l’écran d’abonnement du compte. Il pourra choisir '
-        + 'une formule et payer à nouveau.</p>'
+      : '<p class="sa-texte">' + (s.type === 'famille'
+        ? 'Le motif s’affiche dans l’espace famille, onglet Révision. Le parent pourra choisir une formule et payer à nouveau.'
+        : 'Le motif s’affiche sur l’écran d’abonnement du compte. Il pourra choisir une formule et payer à nouveau.') + '</p>'
         + '<label class="sa-champ"><span>Motif</span><textarea id="rev-motif" rows="3" maxlength="300" '
         + 'placeholder="Ex. Aucun dépôt reçu avec cette référence"></textarea></label>';
 
@@ -260,14 +293,16 @@
   /* ============================================================== LA VUE */
 
   SA.enregistrerVue('revision-abonnements', {
-    titre: 'Révision · comptes personnels',
-    sousTitre: 'Comptes personnels du portail Révision : paiements que le relais SMS n’a pas rapprochés seul.',
+    titre: 'Révision · abonnements',
+    sousTitre: 'Comptes personnels du portail Révision et option famille « Révision Plus » : paiements que le relais SMS n’a pas rapprochés seul.',
 
     async rendu(conteneur, params) {
       clearInterval(window.__ardoiseRevisionTimer);
 
       var filtre = ONGLETS.some(function (o) { return o.cle === params.filtre; }) ? params.filtre : 'a_traiter';
       var recherche = params.q || '';
+      var type = TYPES.some(function (t) { return t.cle && t.cle === params.type; }) ? params.type : '';
+      function majParams() { SA.majParams({ filtre: filtre, q: recherche || undefined, type: type || undefined }); }
       var lignesAffichees = {};
       var coqueConstruite = false;
       var derniereMaj = null;
@@ -280,6 +315,9 @@
         conteneur.innerHTML =
           '<section class="sa-section"><div class="sa-grille-stats" id="rev-stats"></div></section>'
           + '<section class="sa-section">'
+          + '<div style="margin-bottom:10px"><select id="rev-type" aria-label="Type d’abonné">' + TYPES.map(function (t) {
+            return '<option value="' + t.cle + '"' + (t.cle === type ? ' selected' : '') + '>' + esc(t.titre) + '</option>';
+          }).join('') + '</select></div>'
           + '<div class="sa-barre-filtres renouv-barre">'
           + '<div class="sa-onglets" role="tablist">'
           + ONGLETS.map(function (o) {
@@ -287,7 +325,7 @@
               + '" data-onglet="' + o.cle + '" role="tab">' + esc(o.titre) + '</button>';
           }).join('')
           + '</div>'
-          + '<input type="search" id="rev-q" placeholder="Nom, téléphone ou référence…" value="' + esc(recherche) + '" />'
+          + '<input type="search" id="rev-q" placeholder="Nom, téléphone, matricule, école ou référence…" value="' + esc(recherche) + '" />'
           + '<div class="renouv-maj"><span class="sa-muet" id="rev-horloge"></span>'
           + '<button type="button" class="sa-bouton sa-bouton-secondaire sa-bouton-petit" id="rev-actualiser">Actualiser</button></div>'
           + '</div>'
@@ -301,7 +339,7 @@
             conteneur.querySelectorAll('[data-onglet]').forEach(function (x) {
               x.classList.toggle('actif', x.dataset.onglet === filtre);
             });
-            SA.majParams({ filtre: filtre, q: recherche || undefined });
+            majParams();
             lignesAffichees = {};
             charger(true);
           };
@@ -311,11 +349,17 @@
           clearTimeout(minuteurRecherche);
           minuteurRecherche = setTimeout(function () {
             recherche = champ.value.trim();
-            SA.majParams({ filtre: filtre, q: recherche || undefined });
+            majParams();
             lignesAffichees = {};
             charger(true);
           }, 350);
         });
+        conteneur.querySelector('#rev-type').onchange = function () {
+          type = this.value;
+          majParams();
+          lignesAffichees = {};
+          charger(true);
+        };
         conteneur.querySelector('#rev-actualiser').onclick = function () { charger(true, this); };
         coqueConstruite = true;
       }
@@ -324,8 +368,9 @@
         var refusable = l.statut === 'a_verifier' || l.statut === 'en_attente_paiement';
         return '<div class="renouv-carte-entete">'
           + '<div class="renouv-ecole"><strong>' + esc(nomCompte(l)) + '</strong>'
-          + '<span class="sa-mono sa-muet">' + esc(telephone(l.telephone)) + '</span></div>'
-          + ui.badge(LIB[l.statut] || l.statut, TON[l.statut] || 'neutre')
+          + '<span class="' + (l.type === 'famille' ? 'sa-muet' : 'sa-mono sa-muet') + '">' + esc(identite(l)) + '</span></div>'
+          + '<span>' + (l.type === 'famille' ? ui.badge('Famille', 'info') + ' ' : '')
+          + ui.badge(LIB[l.statut] || l.statut, TON[l.statut] || 'neutre') + '</span>'
           + '</div>'
           + '<div class="renouv-carte-corps">'
           + '<div><small>Formule</small><span>' + esc(l.libelle) + '</span></div>'
@@ -397,7 +442,9 @@
           + ui.carteStat({ valeur: s.abonnes || 0, etiquette: 'Abonnés en cours', ton: 'succes' })
           + ui.carteStat({ valeur: esc(SA.fmt.montant(s.encaisse_mois_usd || 0, 'USD')), etiquette: 'Encaissé ce mois', ton: 'info' })
           + ui.carteStat({ valeur: s.comptes || 0, etiquette: 'Comptes personnels',
-            detail: s.comptes_mois ? '+' + esc(s.comptes_mois) + ' ce mois' : '', ton: 'neutre' });
+            detail: s.comptes_mois ? '+' + esc(s.comptes_mois) + ' ce mois' : '', ton: 'neutre' })
+          + ui.carteStat({ valeur: s.familles || 0, etiquette: 'Élèves en Révision Plus',
+            detail: Number(s.commissions_dues_usd) ? esc(SA.fmt.montant(s.commissions_dues_usd, 'USD')) + ' de commissions à déduire' : '', ton: 'neutre' });
         if (zone.innerHTML !== html) zone.innerHTML = html;
       }
 
@@ -416,7 +463,7 @@
         var texte;
         if (bouton) { texte = bouton.textContent; bouton.disabled = true; bouton.textContent = 'Actualisation…'; }
         try {
-          var r = await SA.api(SA.url('/super-admin/revision/souscriptions', { filtre: filtre, q: recherche || undefined }));
+          var r = await SA.api(SA.url('/super-admin/revision/souscriptions', { filtre: filtre, q: recherche || undefined, type: type || undefined }));
           if (!coqueConstruite) construireCoque();
           majStats(r.stats || {});
           majListe(r.souscriptions || []);

@@ -85,7 +85,8 @@
 /* v127 : Ardoise Révision phase 2 — portail reviser.html (élèves et comptes libres) ; fiches et résumé dans revision.html ; lien depuis connexion.html. */
 /* v128 : Super Admin — écran « Révision · comptes personnels » (super-admin-vues-revision.js) : paiements à vérifier, verdict du relais, validation et refus. */
 /* v129 : Ardoise Révision phase 3 — reviser.html (signaler une question, carte mentale, chat sur le cours), signalements dans revision.html, volet « Révision » de l'espace famille (site-ecole.js), écran Super Admin « Révision · mesure du pilote » (super-admin-vues-revision-mesure.js). */
-const VERSION='ardoise-v129';
+/* v130 : Ardoise Révision, fin de phase 3 et début de phase 4 — option famille « Révision Plus » payée par Mobile Money dans l'espace famille (site-ecole.js), défis entre camarades dans reviser.html, compteur Révision Plus de la Direction (revision.html), écrans Super Admin abonnements familles et « Révision · commissions des écoles » (super-admin-vues-revision-commissions.js). */
+const VERSION='ardoise-v130';
 /* v111 : apparences qui tiennent au retour arrière (theme.js, toutes les pages) et toutes les apparences dans l'espace des centres (theme-variables.css) ; plus de « flash » du menu au chargement (mobile.js) ; mêmes onglets sur toutes les pages, icône « ? » du didacticiel dans la barre haute ; écran de vérification de l'essai sans défilement. */
 /* v110 : espace des centres de formation — rail commun (.barre-laterale), coque mobile, didacticiel et accueil chargés depuis centre-formation.js ; archives, clients entreprises, comptes du personnel, documents ; offres Tremplin / Envol / Horizon ; Super Admin : catalogue des services. */
 /* v96 : publication des résultats (publication-resultats.js, précaché) dans Bulletins ; vidéo de présentation et lien Instagram sur le site public. */

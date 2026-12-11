@@ -91,6 +91,9 @@
             return nombre(l.signalements) + (l.signalements_ouverts ? '<div class="sa-muet">' + nombre(l.signalements_ouverts) + ' ouvert(s)</div>' : '');
           } },
           { titre: 'Chat (mois)', cle: 'chat_mois', classe: 'sa-nombre', rendu: function (l) { return nombre(l.chat_mois); } },
+          { titre: 'Révision Plus', cle: 'familles_plus', classe: 'sa-nombre', rendu: function (l) {
+            return nombre(l.familles_plus) + (Number(l.commission_due) ? '<div class="sa-muet">' + dollars(l.commission_due, 2) + ' à déduire</div>' : '');
+          } },
           { titre: 'Coût IA (mois)', cle: 'cout_mois_usd', classe: 'sa-nombre', rendu: function (l) {
             return dollars(l.cout_mois_usd, 2) + '<div class="sa-muet">' + dollars(l.cout_par_chapitre_usd) + ' / chap.</div>';
           } }

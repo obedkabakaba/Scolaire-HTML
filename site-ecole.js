@@ -1146,6 +1146,7 @@
       }
     });
     volet.innerHTML = voletFamille(etat.famille.onglet, D, parents);
+    if (parents && etat.famille.onglet === 'revision') brancherOptionPlus(volet, vue);
     requestAnimationFrame(function () {
       $$('.barre-progression i[data-largeur]').forEach(function (i) { i.style.width = i.getAttribute('data-largeur'); });
     });
@@ -1301,7 +1302,105 @@
       '<p class="petit" style="color:var(--texte-doux);margin-top:16px">' + (parents
         ? 'Ardoise Révision : ' + e(prenom) + ' révise les cours publiés par ses enseignants, avec des quiz corrigés par la page du cours. Vous voyez son activité et sa maîtrise, pas le détail de ses réponses.'
         : 'Révise tes cours avec des quiz corrigés par la page de ton cours.') +
-      '</p>' + (parents ? '' : '<p><a class="bouton" href="reviser.html">Réviser maintenant</a></p>');
+      '</p>' + (parents ? '' : '<p><a class="bouton" href="reviser.html">Réviser maintenant</a></p>') +
+      (V.detail ? blocDetailRevision(V.detail) : '') +
+      (parents && V.option ? blocOptionPlus(V.option, prenom) : '');
+  }
+
+  /* Révision Plus : le suivi détaillé (cours par cours, dernières séances),
+     jamais le détail des réponses. */
+  function blocDetailRevision(X) {
+    var STATUTS = { maitrise: ['Maîtrisé', '#1D7A45'], en_cours: ['En cours', '#C98A3E'], a_revoir: ['À revoir', '#B5361F'], a_decouvrir: ['Pas encore travaillé', '#8A8F86'] };
+    return '<div class="grille g2" style="align-items:start;margin-top:16px"><div class="panneau"><h3 style="margin-bottom:10px">Cours par cours</h3>' +
+      (X.cours.length ? X.cours.map(function (c) {
+        var st = STATUTS[c.statut] || STATUTS.a_decouvrir;
+        return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--bordure, #E4DFCF)">' +
+          '<span style="min-width:0"><strong>' + e(c.titre) + '</strong>' + (c.matiere ? '<br><span class="petit" style="color:var(--texte-doux)">' + e(c.matiere) + '</span>' : '') + '</span>' +
+          '<span class="petit" style="text-align:right;white-space:nowrap"><b style="color:' + st[1] + '">' + e(st[0]) + '</b><br>' +
+          e(c.questions) + ' question(s)' + (c.taux != null ? ' · ' + e(c.taux) + ' %' : '') + '</span></div>';
+      }).join('') : '<p class="petit">Aucun cours publié pour la classe.</p>') + '</div>' +
+      '<div class="panneau"><h3 style="margin-bottom:10px">Dernières séances</h3>' +
+      (X.seances.length ? '<ul class="petit" style="margin:0;padding-left:18px">' + X.seances.map(function (s2) {
+        return '<li>' + e(dateLongue(String(s2.created_at).slice(0, 10))) + ' — ' + e(s2.cours) + ' : <strong>' + e(s2.bonnes) + ' / ' + e(s2.repondues) + '</strong></li>';
+      }).join('') + '</ul>' : '<p class="petit">Pas encore de séance de quiz.</p>') +
+      '<p class="petit" style="color:var(--texte-doux);margin:12px 0 0">Questions posées au chat ces 30 derniers jours : <strong>' + e(X.chat_30j) + '</strong>.</p></div></div>';
+  }
+
+  /* Révision Plus, l'option payée par la famille : formules (prix en base),
+     paiement par dépôt Mobile Money, référence, état du paiement. */
+  function blocOptionPlus(O, prenom) {
+    var h = '<div class="panneau" id="option-plus" style="margin-top:16px"><h3 style="margin-bottom:6px">Révision Plus</h3>';
+    var c = O.en_cours, d = O.depot || {};
+    var champ = function (libelle) {
+      return '<div class="champ" style="margin:10px 0"><label for="plus-reference">' + e(libelle) + '</label>' +
+        '<input id="plus-reference" autocomplete="off" autocapitalize="characters" maxlength="80" placeholder="ex. MP240611.1234.A56789" /></div>';
+    };
+    if (O.en_vigueur) {
+      h += '<p class="petit" style="margin:0 0 8px">Active pour ' + e(prenom) + ' jusqu’au <strong>' + e(dateLongue(String(O.en_vigueur.fin).slice(0, 10))) + '</strong> : ' +
+        e(O.en_vigueur.chat_jour) + ' questions par jour au chat sur le cours, et le suivi cours par cours.</p>';
+    }
+    if (c && c.statut === 'en_attente_paiement') {
+      h += '<p style="margin:6px 0">Envoyez <strong>' + e(montant(c.montant, c.devise)) + '</strong>' + (d.reseau ? ' par ' + e(d.reseau) : '') +
+        ' au <strong>' + e(d.numero || '—') + '</strong>' + (d.nom ? ' (' + e(d.nom) + ')' : '') + ', puis recopiez la référence de la transaction reçue par SMS.</p>' +
+        champ('Référence de la transaction') +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="bouton" data-plus-envoyer="' + e(c.id) + '">J’ai payé : envoyer la référence</button>' +
+        '<button class="bouton contour" data-plus-annuler="' + e(c.id) + '">Annuler</button></div>';
+    } else if (c && c.statut === 'a_verifier') {
+      h += '<p class="petit" style="margin:6px 0">Paiement de <strong>' + e(montant(c.montant, c.devise)) + '</strong> en vérification (référence <strong>' + e(c.reference_transaction || '') + '</strong>). ' +
+        'Révision Plus s’active dès que le paiement est reçu, en général en quelques minutes.</p>' +
+        (c.corrections_reference < O.max_corrections ? '<details><summary class="petit">Corriger la référence</summary>' + champ('Référence exacte, telle que dans le SMS') +
+          '<button class="bouton" data-plus-envoyer="' + e(c.id) + '">Envoyer la correction</button></details>' : '');
+    } else if (O.proposee && O.formules.length) {
+      if (O.dernier_refus) h += '<p class="message visible erreur">Le dernier paiement a été refusé : ' + e(O.dernier_refus.motif || '') + '</p>';
+      h += '<p class="petit" style="margin:0 0 10px">' + (O.en_vigueur ? 'Prolonger Révision Plus :' :
+        e(prenom) + ' pose ses questions sur ses cours au chat d’Ardoise, qui répond avec la page du cours, et vous suivez sa révision cours par cours. Paiement par Mobile Money.') + '</p>' +
+        '<div class="tuiles" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">' + O.formules.map(function (f) {
+          return '<div class="tuile" style="display:flex;flex-direction:column;align-items:flex-start"><small>' + e(f.libelle) + '</small><b>' + e(montant(f.prix, f.devise)) + '</b>' +
+            '<span class="petit" style="color:var(--texte-doux)">' + e(f.description || '') + '</span>' +
+            '<button class="bouton" style="margin-top:10px" data-plus-choisir="' + e(f.code) + '">Choisir</button></div>';
+        }).join('') + '</div>';
+    } else if (!O.en_vigueur && O.raison) {
+      h += '<p class="petit" style="margin:0">' + e(O.raison) + '</p>';
+    }
+    return h + '<div class="message" id="plus-message" role="status"></div></div>';
+  }
+
+  function brancherOptionPlus(volet, vue) {
+    var zone = $('#option-plus', volet);
+    if (!zone) return;
+    zone.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-plus-choisir],[data-plus-envoyer],[data-plus-annuler]');
+      if (!b || b.disabled) return;
+      var id = etat.famille.liste[etat.famille.actif];
+      var base = { code_ecole: CODE, matricule: id.matricule, code_acces: id.code_acces };
+      var msg = $('#plus-message', zone), chemin, corps = base;
+      if (b.hasAttribute('data-plus-choisir')) {
+        chemin = '/public/famille/revision/choisir';
+        corps = Object.assign({ formule: b.getAttribute('data-plus-choisir') }, base);
+      } else if (b.hasAttribute('data-plus-envoyer')) {
+        var ref = ($('#plus-reference', zone) || {}).value || '';
+        if (ref.trim().length < 6) { afficher(msg, 'Recopiez la référence de la transaction, telle qu’elle figure dans le SMS.', 'erreur'); return; }
+        chemin = '/public/famille/revision/' + encodeURIComponent(b.getAttribute('data-plus-envoyer')) + '/reference';
+        corps = Object.assign({ reference: ref.trim() }, base);
+      } else {
+        chemin = '/public/famille/revision/' + encodeURIComponent(b.getAttribute('data-plus-annuler')) + '/annuler';
+      }
+      var avant = b.textContent;
+      b.disabled = true; b.textContent = 'Un instant…';
+      fetch(API + chemin, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          if (!res.ok) { b.disabled = false; b.textContent = avant; afficher(msg, res.j.message || 'Action impossible. Réessayez.', 'erreur'); return; }
+          var texte = res.j.message, type = res.j.active ? 'succes' : (res.j.anomalie ? 'erreur' : 'info');
+          var montrer = function () { var z = $('#plus-message'); if (z && texte) afficher(z, texte, type); };
+          // Abonnement actif : on recharge l'espace (suivi détaillé compris).
+          if (res.j.active) { chargerFamille(vue, etat.famille.actif, false, true).then(montrer); return; }
+          if (res.j.option && etat.famille.donnees.revision) etat.famille.donnees.revision.option = res.j.option;
+          tableauFamille(vue);
+          montrer();
+        })
+        .catch(function () { b.disabled = false; b.textContent = avant; afficher(msg, 'Connexion impossible. Vérifiez votre réseau et réessayez.', 'erreur'); });
+    });
   }
 
   function voletFamille(onglet, D, parents) {

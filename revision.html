@@ -249,7 +249,10 @@
         <h1>Ardoise Révision</h1>
         <p class="sous-titre">Importez un cours : Ardoise le découpe en sujets et prépare des questions dont chaque bonne réponse cite sa page. Vous relisez, vous validez, la classe révise.</p>
       </div>
-      <span class="compteur" id="compteur-chapitres" hidden></span>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <span class="compteur" id="compteur-chapitres" hidden></span>
+        <span class="compteur" id="compteur-plus" hidden></span>
+      </div>
     </div>
 
     <div id="zone-chargement" class="etat-vide"><span class="spinner"></span>Chargement…</div>
@@ -692,6 +695,7 @@
     $('max-pages').textContent = r.donnees.limites_import.pages;
     $('pages-chapitre').textContent = r.donnees.pages_par_chapitre;
     afficherCompteur(r.donnees.chapitres);
+    afficherOptionFamille(r.donnees.option_famille);
     const c = await lire(appelApi('/revision/mes-cours'));
     etat.cours = c.ok ? c.donnees.cours : [];
     remplirCours();
@@ -715,6 +719,17 @@
       : `${ch.utilises} / ${ch.limite} chapitres ce mois`;
     el.classList.toggle('plein', ch.limite !== null && ch.utilises >= ch.limite);
     el.title = 'Un chapitre = jusqu’à 30 pages. Le compteur repart le 1er du mois.';
+  }
+
+  /* Révision Plus payée par les familles : vue de la Direction (la commission
+     de l'école est déduite de sa prochaine facture par Ardoise). */
+  function afficherOptionFamille(o) {
+    const el = $('compteur-plus');
+    if (!o) { el.hidden = true; return; }
+    const usd = (v) => `${Number(v || 0).toFixed(2)} USD`;
+    el.hidden = false;
+    el.textContent = `Révision Plus : ${o.familles} famille(s)${o.due ? ` · commission ${usd(o.due)} à déduire` : ''}`;
+    el.title = `Abonnements Révision Plus payés par les parents. Commission de l'école : ${usd(o.due)} à déduire de la prochaine facture, ${usd(o.deduite)} déjà déduits.`;
   }
 
   async function rafraichirCompteur() {

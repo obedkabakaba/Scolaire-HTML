@@ -99,6 +99,8 @@
      besoin d'être modifiée pour recevoir son icône.
      ------------------------------------------------------------------ */
   var ICONES = {
+    'revision.html':
+      '<path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h11"/><path d="m8.5 8.5 1.8 1.8 3.4-3.6"/>',
     'dashboard-directeur.html':
       '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>' +
       '<rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
@@ -1747,6 +1749,70 @@
     return true;
   }
 
+  /* ==================================================================
+     ARDOISE RÉVISION — L'ENTRÉE DU MENU N'APPARAÎT QUE SI ELLE MÈNE QUELQUE PART
+
+     Le module est ouvert école par école (drapeau `revision.module` du
+     Control Center) et réservé aux offres qui le comprennent. Ajouter
+     « Révision » en dur dans les 48 menus l'aurait montré à toutes les écoles,
+     pour les conduire à un écran « pas encore ouvert ». L'entrée est donc
+     ajoutée ici, après une seule question au serveur (`GET /revision/etat`),
+     dont la réponse est gardée dix minutes dans la session.
+     ================================================================== */
+  var CLE_REVISION = 'ardoise_revision_menu';
+
+  function placerEntreeRevision(liste) {
+    if (liste.querySelector('.nav-item[href="revision.html"]')) return;
+    var courante = (window.location.pathname.split('/').pop() || '').toLowerCase();
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.className = 'nav-item' + (courante === 'revision.html' ? ' actif' : '');
+    a.setAttribute('href', 'revision.html');
+    a.textContent = 'Révision';
+    li.appendChild(a);
+    // Juste après l'espace de l'enseignant, sinon avant le calendrier.
+    var apres = ['cours-classe-titulaire.html', 'espace-titulaire.html', 'espace-professeur.html', 'notes.html']
+      .map(function (h) { return liste.querySelector('.nav-item[href="' + h + '"]'); })
+      .filter(function (l) { return l && !l.hidden && (!l.closest('li') || l.closest('li').style.display !== 'none'); })[0];
+    var ancre = apres && apres.closest('li');
+    if (ancre && ancre.nextSibling) liste.insertBefore(li, ancre.nextSibling);
+    else {
+      var cal = liste.querySelector('.nav-item[href="calendrier.html"]');
+      if (cal && cal.closest('li')) liste.insertBefore(li, cal.closest('li'));
+      else liste.appendChild(li);
+    }
+    try { injecterIcones(); } catch (e) { /* l'entrée reste, sans icône */ }
+  }
+
+  function injecterRevision() {
+    if (document.documentElement.classList.contains('ard-espace-centre')) return;
+    var liste = document.querySelector('.barre-laterale .nav-liste');
+    if (!liste) return;
+    var acces = window.ArdoiseAcces;
+    var roles = rolesDeLaSession();
+    if (roles.indexOf('super_admin') !== -1) return;
+    if (!acces || !acces.peutVoirPage('revision.html', roles)) return;
+
+    var cache = null;
+    try { cache = JSON.parse(sessionStorage.getItem(CLE_REVISION) || 'null'); } catch (e) { cache = null; }
+    if (cache && Date.now() - cache.t < 10 * 60 * 1000) {
+      if (cache.ouvert) placerEntreeRevision(liste);
+      return;
+    }
+    var jeton = null;
+    try { jeton = sessionStorage.getItem('ardoise_access_token') || localStorage.getItem('ardoise_access_token'); } catch (e) { jeton = null; }
+    if (!jeton) return;
+    fetch(adresseApi() + '/revision/etat', { headers: { Authorization: 'Bearer ' + jeton } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        var ouvert = d.ouvert === true && d.offre === true;
+        try { sessionStorage.setItem(CLE_REVISION, JSON.stringify({ t: Date.now(), ouvert: ouvert })); } catch (e) { /* mode privé */ }
+        if (ouvert) placerEntreeRevision(liste);
+      })
+      .catch(function () { /* pas d'entrée plutôt qu'une entrée vers une panne */ });
+  }
+
   function demarrer() {
     // Un centre de formation sur une page commune : le rail de SON espace.
     try { habillerPourCentre(); } catch (e) { /* le rail d'origine reste, filtré par rôle */ }
@@ -1759,6 +1825,7 @@
     try { filtrerNavigationParRole(); } catch (e) { /* les gardes serveur restent actives */ }
     // Avant les icônes : les entrées ajoutées doivent recevoir la leur.
     try { injecterEntreesCompte(); } catch (e) { /* le rail reste utilisable sans ces deux entrées */ }
+    try { injecterRevision(); } catch (e) { /* menu sans l'entrée Révision */ }
     try { injecterIcones(); } catch (e) { /* la navigation reste utilisable sans icônes */ }
     try { installerMenuMobile(); } catch (e) { /* la barre reste affichée sans bouton */ }
     // Le lanceur attend le filtrage par rôle des pages, qui s'exécute juste après.
@@ -2234,7 +2301,8 @@
     'orientation.html':        'orientation',
     'repechage.html':          'repechage',
     'rapports.html':           'rapports_avances',
-    'generateur-modeles.html': 'modeles_personnalises'
+    'generateur-modeles.html': 'modeles_personnalises',
+    'revision.html':           'revision'
   };
 
   /* Comment nommer une fonctionnalité à un directeur. Le code technique
@@ -2249,6 +2317,7 @@
     repechage:               'la session de repêchage',
     rapports_avances:        'les rapports avancés',
     modeles_personnalises:   "l'éditeur de modèles de bulletins",
+    revision:                'Ardoise Révision',
     communication_masse:     'la diffusion de messages aux parents',
     site_public:             "le site public de l'école",
     whatsapp:                "l'assistant WhatsApp",

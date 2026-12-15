@@ -769,9 +769,9 @@
    * `rendu(ligne)` renvoie du HTML déjà échappé — c'est la responsabilité de
    * l'appelant, faute de quoi on ne pourrait jamais afficher de badge.
    */
-  SA.ui.tableau = function ({ colonnes, lignes, vide, cliquable, tri }) {
+  SA.ui.tableau = function ({ colonnes, lignes, vide, videDetail, cliquable, tri }) {
     if (!lignes || !lignes.length) {
-      return `<div class="sa-conteneur-tableau">${SA.ui.etatVide(vide || 'Aucun résultat', 'Ajustez les filtres ou la recherche.')}</div>`;
+      return `<div class="sa-conteneur-tableau">${SA.ui.etatVide(vide || 'Aucun résultat', videDetail === undefined ? 'Ajustez les filtres ou la recherche.' : videDetail)}</div>`;
     }
 
     const entetes = colonnes.map((c) => {

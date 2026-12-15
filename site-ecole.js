@@ -1111,10 +1111,11 @@
   function tableauFamille(vue) {
     var D = etat.famille.donnees, parents = vue === 'parents';
     var onglets = parents
-      ? [['apercu', 'accueil', 'Vue d’ensemble'], ['resultats', 'resultats', 'Résultats'], D.finances ? ['finances', 'portefeuille', 'Frais scolaires'] : null,
+      ? [['apercu', 'accueil', 'Vue d’ensemble'], ['resultats', 'resultats', 'Résultats'], D.revision ? ['revision', 'livre', 'Révision'] : null, D.finances ? ['finances', 'portefeuille', 'Frais scolaires'] : null,
         D.presences ? ['presences', 'presence', 'Présences'] : null, D.discipline ? ['discipline', 'bouclier', 'Discipline'] : null,
         D.emploi_du_temps ? ['edt', 'horloge', 'Emploi du temps'] : null, ['agenda', 'calendrier', 'Agenda']]
-      : [['journee', 'soleil', 'Ma journée'], ['resultats', 'resultats', 'Mes résultats'], D.finances ? ['finances', 'portefeuille', 'Mes frais'] : null,
+      : [['journee', 'soleil', 'Ma journée'], ['resultats', 'resultats', 'Mes résultats'], D.revision ? ['revision', 'livre', 'Ma révision'] : null,
+        D.finances ? ['finances', 'portefeuille', 'Mes frais'] : null,
         D.presences ? ['presences', 'presence', 'Mes présences'] : null,
         D.discipline ? ['discipline', 'etoile', 'Ma conduite'] : null, ['agenda', 'calendrier', 'Agenda']];
     onglets = onglets.filter(Boolean);
@@ -1128,7 +1129,7 @@
     plusApp.push({ cle: 'installer', ico: 'accueil', libelle: 'Installer l’application', aide: 'Sur l’écran d’accueil du téléphone' });
     plusApp.push({ cle: 'site', ico: 'globe', libelle: 'Site de l’école' });
     plusApp.push({ cle: 'sortir', ico: 'sortie', libelle: 'Se déconnecter', danger: true });
-    var COURTS = { apercu: 'Accueil', journee: 'Ma journée', resultats: 'Résultats', finances: 'Frais', presences: 'Présences', discipline: parents ? 'Discipline' : 'Conduite', edt: 'Emploi du temps', agenda: 'Agenda' };
+    var COURTS = { apercu: 'Accueil', journee: 'Ma journée', resultats: 'Résultats', finances: 'Frais', presences: 'Présences', discipline: parents ? 'Discipline' : 'Conduite', edt: 'Emploi du temps', revision: 'Révision', agenda: 'Agenda' };
     var volet = EspaceApp.coque($('#zone-famille'), {
       idVolet: 'volet-famille', actif: etat.famille.onglet,
       qui: { initiales: initiales(D.eleve.nom_complet), nom: parents ? D.eleve.nom_complet : 'Bonjour ' + D.eleve.prenom,
@@ -1145,6 +1146,7 @@
       }
     });
     volet.innerHTML = voletFamille(etat.famille.onglet, D, parents);
+    if (parents && etat.famille.onglet === 'revision') brancherOptionPlus(volet, vue);
     requestAnimationFrame(function () {
       $$('.barre-progression i[data-largeur]').forEach(function (i) { i.style.width = i.getAttribute('data-largeur'); });
     });
@@ -1264,6 +1266,143 @@
     }).join('') + '</div>';
   }
 
+  /* Ardoise Révision (phase 3) : ce que la famille voit de la révision de
+     l'élève. Un résumé : série de jours, activité de la semaine, maîtrise des
+     sujets. Jamais les réponses détaillées. */
+  function voletRevision(V, parents, prenom) {
+    var bonnes = V.questions_7 ? Math.round(V.bonnes_7 / V.questions_7 * 100) : null;
+    var max = 1;
+    V.semaine.forEach(function (j) { max = Math.max(max, j.questions + j.fiches); });
+    var JOURS_COURTS = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
+    var R = V.repartition, total = R.maitrise + R.en_cours + R.a_revoir + R.a_decouvrir;
+    var part = function (n) { return total ? Math.round(n / total * 100) : 0; };
+    return '<div class="tuiles">' +
+      '<div class="tuile ' + (V.serie >= 3 ? 'bonne' : '') + '"><small>Série</small><b>' + e(V.serie) + ' jour' + (V.serie > 1 ? 's' : '') + '</b><span class="petit" style="color:var(--texte-doux)">d’affilée</span></div>' +
+      '<div class="tuile ' + (V.jours_actifs_7 >= 3 ? 'bonne' : (V.jours_actifs_7 ? '' : 'alerte')) + '"><small>Jours de révision</small><b>' + e(V.jours_actifs_7) + ' / 7</b><span class="petit" style="color:var(--texte-doux)">ces 7 derniers jours</span></div>' +
+      '<div class="tuile"><small>Questions cette semaine</small><b>' + e(V.questions_7) + '</b>' + (bonnes != null ? '<span class="petit" style="color:var(--texte-doux)">' + bonnes + ' % de bonnes réponses</span>' : '') + '</div></div>' +
+      '<div class="grille g2" style="align-items:start"><div class="panneau"><h3 style="margin-bottom:14px">Cette semaine</h3>' +
+        '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:110px">' + V.semaine.map(function (j) {
+          var h = Math.round((j.questions + j.fiches) / max * 100);
+          return '<div title="' + e(j.questions + ' question(s), ' + j.fiches + ' fiche(s)') + '" style="height:' + Math.max(3, h) + '%;background:' + (h ? 'var(--accent, #C98A3E)' : 'var(--bordure, #E4DFCF)') + ';border-radius:6px 6px 0 0"></div>';
+        }).join('') + '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:.75rem;color:var(--texte-doux);margin-top:4px">' + V.semaine.map(function (j) {
+          return '<span>' + JOURS_COURTS[new Date(j.jour + 'T12:00:00').getDay()] + '</span>';
+        }).join('') + '</div>' +
+        (V.derniere_activite ? '<p class="petit" style="color:var(--texte-doux);margin:12px 0 0">Dernière révision : ' + e(dateLongue(V.derniere_activite)) + '.</p>' : '') + '</div>' +
+      '<div class="panneau"><h3 style="margin-bottom:6px">Maîtrise des sujets</h3>' +
+        (total ? '<p class="petit" style="color:var(--texte-doux);margin:0 0 10px">' + e(total) + ' sujet(s) dans ' + e(V.cours_publies) + ' cours publié(s) par les enseignants.</p>' +
+          [['Maîtrisés', R.maitrise, '#1D7A45'], ['En cours', R.en_cours, '#C98A3E'], ['À revoir', R.a_revoir, '#B5361F'], ['Pas encore travaillés', R.a_decouvrir, '#8A8F86']].map(function (x) {
+            return '<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between" class="petit"><span>' + e(x[0]) + '</span><strong>' + e(x[1]) + '</strong></div>' +
+              '<div class="barre-progression"><i data-largeur="' + part(x[1]) + '%" style="width:0;background:' + x[2] + '"></i></div></div>';
+          }).join('')
+          : '<p class="petit">Les enseignants n’ont pas encore publié de cours à réviser pour cette classe.</p>') +
+        (V.a_revoir.length ? '<h3 style="margin:16px 0 6px;font-size:1rem">À retravailler</h3><ul class="petit" style="margin:0;padding-left:18px">' + V.a_revoir.map(function (s) {
+          return '<li>' + e(s.titre) + ' <span style="color:var(--texte-doux)">— ' + e(s.cours) + ', ' + e(s.taux) + ' %</span></li>';
+        }).join('') + '</ul>' : '') + '</div></div>' +
+      '<p class="petit" style="color:var(--texte-doux);margin-top:16px">' + (parents
+        ? 'Ardoise Révision : ' + e(prenom) + ' révise les cours publiés par ses enseignants, avec des quiz corrigés par la page du cours. Vous voyez son activité et sa maîtrise, pas le détail de ses réponses.'
+        : 'Révise tes cours avec des quiz corrigés par la page de ton cours.') +
+      '</p>' + (parents ? '' : '<p><a class="bouton" href="reviser.html">Réviser maintenant</a></p>') +
+      (V.detail ? blocDetailRevision(V.detail) : '') +
+      (parents && V.option ? blocOptionPlus(V.option, prenom) : '');
+  }
+
+  /* Révision Plus : le suivi détaillé (cours par cours, dernières séances),
+     jamais le détail des réponses. */
+  function blocDetailRevision(X) {
+    var STATUTS = { maitrise: ['Maîtrisé', '#1D7A45'], en_cours: ['En cours', '#C98A3E'], a_revoir: ['À revoir', '#B5361F'], a_decouvrir: ['Pas encore travaillé', '#8A8F86'] };
+    return '<div class="grille g2" style="align-items:start;margin-top:16px"><div class="panneau"><h3 style="margin-bottom:10px">Cours par cours</h3>' +
+      (X.cours.length ? X.cours.map(function (c) {
+        var st = STATUTS[c.statut] || STATUTS.a_decouvrir;
+        return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--bordure, #E4DFCF)">' +
+          '<span style="min-width:0"><strong>' + e(c.titre) + '</strong>' + (c.matiere ? '<br><span class="petit" style="color:var(--texte-doux)">' + e(c.matiere) + '</span>' : '') + '</span>' +
+          '<span class="petit" style="text-align:right;white-space:nowrap"><b style="color:' + st[1] + '">' + e(st[0]) + '</b><br>' +
+          e(c.questions) + ' question(s)' + (c.taux != null ? ' · ' + e(c.taux) + ' %' : '') + '</span></div>';
+      }).join('') : '<p class="petit">Aucun cours publié pour la classe.</p>') + '</div>' +
+      '<div class="panneau"><h3 style="margin-bottom:10px">Dernières séances</h3>' +
+      (X.seances.length ? '<ul class="petit" style="margin:0;padding-left:18px">' + X.seances.map(function (s2) {
+        return '<li>' + e(dateLongue(String(s2.created_at).slice(0, 10))) + ' — ' + e(s2.cours) + ' : <strong>' + e(s2.bonnes) + ' / ' + e(s2.repondues) + '</strong></li>';
+      }).join('') + '</ul>' : '<p class="petit">Pas encore de séance de quiz.</p>') +
+      '<p class="petit" style="color:var(--texte-doux);margin:12px 0 0">Questions posées au chat ces 30 derniers jours : <strong>' + e(X.chat_30j) + '</strong>.</p></div></div>';
+  }
+
+  /* Révision Plus, l'option payée par la famille : formules (prix en base),
+     paiement par dépôt Mobile Money, référence, état du paiement. */
+  function blocOptionPlus(O, prenom) {
+    var h = '<div class="panneau" id="option-plus" style="margin-top:16px"><h3 style="margin-bottom:6px">Révision Plus</h3>';
+    var c = O.en_cours, d = O.depot || {};
+    var champ = function (libelle) {
+      return '<div class="champ" style="margin:10px 0"><label for="plus-reference">' + e(libelle) + '</label>' +
+        '<input id="plus-reference" autocomplete="off" autocapitalize="characters" maxlength="80" placeholder="ex. MP240611.1234.A56789" /></div>';
+    };
+    if (O.en_vigueur) {
+      h += '<p class="petit" style="margin:0 0 8px">Active pour ' + e(prenom) + ' jusqu’au <strong>' + e(dateLongue(String(O.en_vigueur.fin).slice(0, 10))) + '</strong> : ' +
+        e(O.en_vigueur.chat_jour) + ' questions par jour au chat sur le cours, et le suivi cours par cours.</p>';
+    }
+    if (c && c.statut === 'en_attente_paiement') {
+      h += '<p style="margin:6px 0">Envoyez <strong>' + e(montant(c.montant, c.devise)) + '</strong>' + (d.reseau ? ' par ' + e(d.reseau) : '') +
+        ' au <strong>' + e(d.numero || '—') + '</strong>' + (d.nom ? ' (' + e(d.nom) + ')' : '') + ', puis recopiez la référence de la transaction reçue par SMS.</p>' +
+        champ('Référence de la transaction') +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="bouton" data-plus-envoyer="' + e(c.id) + '">J’ai payé : envoyer la référence</button>' +
+        '<button class="bouton contour" data-plus-annuler="' + e(c.id) + '">Annuler</button></div>';
+    } else if (c && c.statut === 'a_verifier') {
+      h += '<p class="petit" style="margin:6px 0">Paiement de <strong>' + e(montant(c.montant, c.devise)) + '</strong> en vérification (référence <strong>' + e(c.reference_transaction || '') + '</strong>). ' +
+        'Révision Plus s’active dès que le paiement est reçu, en général en quelques minutes.</p>' +
+        (c.corrections_reference < O.max_corrections ? '<details><summary class="petit">Corriger la référence</summary>' + champ('Référence exacte, telle que dans le SMS') +
+          '<button class="bouton" data-plus-envoyer="' + e(c.id) + '">Envoyer la correction</button></details>' : '');
+    } else if (O.proposee && O.formules.length) {
+      if (O.dernier_refus) h += '<p class="message visible erreur">Le dernier paiement a été refusé : ' + e(O.dernier_refus.motif || '') + '</p>';
+      h += '<p class="petit" style="margin:0 0 10px">' + (O.en_vigueur ? 'Prolonger Révision Plus :' :
+        e(prenom) + ' pose ses questions sur ses cours au chat d’Ardoise, qui répond avec la page du cours, et vous suivez sa révision cours par cours. Paiement par Mobile Money.') + '</p>' +
+        '<div class="tuiles" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">' + O.formules.map(function (f) {
+          return '<div class="tuile" style="display:flex;flex-direction:column;align-items:flex-start"><small>' + e(f.libelle) + '</small><b>' + e(montant(f.prix, f.devise)) + '</b>' +
+            '<span class="petit" style="color:var(--texte-doux)">' + e(f.description || '') + '</span>' +
+            '<button class="bouton" style="margin-top:10px" data-plus-choisir="' + e(f.code) + '">Choisir</button></div>';
+        }).join('') + '</div>';
+    } else if (!O.en_vigueur && O.raison) {
+      h += '<p class="petit" style="margin:0">' + e(O.raison) + '</p>';
+    }
+    return h + '<div class="message" id="plus-message" role="status"></div></div>';
+  }
+
+  function brancherOptionPlus(volet, vue) {
+    var zone = $('#option-plus', volet);
+    if (!zone) return;
+    zone.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-plus-choisir],[data-plus-envoyer],[data-plus-annuler]');
+      if (!b || b.disabled) return;
+      var id = etat.famille.liste[etat.famille.actif];
+      var base = { code_ecole: CODE, matricule: id.matricule, code_acces: id.code_acces };
+      var msg = $('#plus-message', zone), chemin, corps = base;
+      if (b.hasAttribute('data-plus-choisir')) {
+        chemin = '/public/famille/revision/choisir';
+        corps = Object.assign({ formule: b.getAttribute('data-plus-choisir') }, base);
+      } else if (b.hasAttribute('data-plus-envoyer')) {
+        var ref = ($('#plus-reference', zone) || {}).value || '';
+        if (ref.trim().length < 6) { afficher(msg, 'Recopiez la référence de la transaction, telle qu’elle figure dans le SMS.', 'erreur'); return; }
+        chemin = '/public/famille/revision/' + encodeURIComponent(b.getAttribute('data-plus-envoyer')) + '/reference';
+        corps = Object.assign({ reference: ref.trim() }, base);
+      } else {
+        chemin = '/public/famille/revision/' + encodeURIComponent(b.getAttribute('data-plus-annuler')) + '/annuler';
+      }
+      var avant = b.textContent;
+      b.disabled = true; b.textContent = 'Un instant…';
+      fetch(API + chemin, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          if (!res.ok) { b.disabled = false; b.textContent = avant; afficher(msg, res.j.message || 'Action impossible. Réessayez.', 'erreur'); return; }
+          var texte = res.j.message, type = res.j.active ? 'succes' : (res.j.anomalie ? 'erreur' : 'info');
+          var montrer = function () { var z = $('#plus-message'); if (z && texte) afficher(z, texte, type); };
+          // Abonnement actif : on recharge l'espace (suivi détaillé compris).
+          if (res.j.active) { chargerFamille(vue, etat.famille.actif, false, true).then(montrer); return; }
+          if (res.j.option && etat.famille.donnees.revision) etat.famille.donnees.revision.option = res.j.option;
+          tableauFamille(vue);
+          montrer();
+        })
+        .catch(function () { b.disabled = false; b.textContent = avant; afficher(msg, 'Connexion impossible. Vérifiez votre réseau et réessayez.', 'erreur'); });
+    });
+  }
+
   function voletFamille(onglet, D, parents) {
     var R = D.resultats;
     switch (onglet) {
@@ -1272,6 +1411,7 @@
       case 'presences': return titreVolet(parents ? 'Présences' : 'Mes présences', 'Depuis le début de l’année scolaire.') + voletPresences(D.presences);
       case 'discipline': return titreVolet(parents ? 'Discipline' : 'Ma conduite') + voletDiscipline(D.discipline);
       case 'edt': return titreVolet('Emploi du temps', 'Semaine type de la classe.') + voletEdt(D.emploi_du_temps);
+      case 'revision': return D.revision ? titreVolet(parents ? 'Révision' : 'Ma révision', 'Ardoise Révision, les 7 derniers jours.') + voletRevision(D.revision, parents, D.eleve.prenom) : '';
       case 'agenda': return titreVolet('Agenda de l’école') + '<div class="panneau">' + evenements(D.evenements, 10) + '</div>';
       case 'journee': {
         var b = dernierBulletin(R);
@@ -1292,6 +1432,7 @@
           '<div class="tuile"><small>Dernier bulletin</small><b>' + (R.bloque ? '—' : (dernier && dernier.pourcentage != null ? e(dernier.pourcentage) + '%' : '—')) + '</b>' + (dernier && !R.bloque ? '<span class="petit" style="color:var(--texte-doux)">' + e(dernier.periode) + '</span>' : '') + '</div>' +
           (P ? '<div class="tuile ' + (taux != null && taux >= 90 ? 'bonne' : '') + '"><small>Assiduité</small><b>' + (taux == null ? '—' : taux + '%') + '</b></div>' : '') +
           (F ? '<div class="tuile ' + (F.reste > 0 ? 'alerte' : 'bonne') + '"><small>Reste à payer</small><b>' + e(montant(F.reste, F.devise)) + '</b></div>' : '') +
+          (D.revision ? '<div class="tuile ' + (D.revision.jours_actifs_7 >= 3 ? 'bonne' : '') + '"><small>Révision</small><b>' + e(D.revision.jours_actifs_7) + ' j / 7</b><span class="petit" style="color:var(--texte-doux)">série : ' + e(D.revision.serie) + ' jour(s)</span></div>' : '') +
           '</div><div class="grille g2" style="align-items:start"><div class="panneau"><h3 style="margin-bottom:14px">Résultats</h3>' + voletResultats(R, true).replace('class="bulletins"', 'class="bulletins compacts"') + '</div>' +
           '<div class="panneau"><h3 style="margin-bottom:6px">Agenda</h3>' + evenements(D.evenements, 4) + '</div></div>';
       }

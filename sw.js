@@ -81,7 +81,12 @@
 /* v107 : notifications sur l'appareil (Web Push) — notifications-push.js, icône de barre d'état icone-badge-96.png, réception et toucher des notifications dans ce fichier. */
 /* v108 : finitions mobiles — « Tous les menus » / « Tous les écrans » ouvrent la feuille de menu sur téléphone, avatar avec nom réel (plus de « ? »), changement de thème plus fluide, lanceur de bureau redessiné. */
 /* v109 : la feuille Google Fonts ne bloque plus l'affichage (media="print" puis "all" au chargement) — quand fonts.googleapis.com traînait, toutes les pages restaient blanches et chargeaient sans fin. */
-const VERSION='ardoise-v125';
+/* v126 : Ardoise Révision — page revision.html ; ui.js ajoute l'entrée « Révision » au menu quand le module est ouvert pour l'école. */
+/* v127 : Ardoise Révision phase 2 — portail reviser.html (élèves et comptes libres) ; fiches et résumé dans revision.html ; lien depuis connexion.html. */
+/* v128 : Super Admin — écran « Révision · comptes personnels » (super-admin-vues-revision.js) : paiements à vérifier, verdict du relais, validation et refus. */
+/* v129 : Ardoise Révision phase 3 — reviser.html (signaler une question, carte mentale, chat sur le cours), signalements dans revision.html, volet « Révision » de l'espace famille (site-ecole.js), écran Super Admin « Révision · mesure du pilote » (super-admin-vues-revision-mesure.js). */
+/* v130 : Ardoise Révision, fin de phase 3 et début de phase 4 — option famille « Révision Plus » payée par Mobile Money dans l'espace famille (site-ecole.js), défis entre camarades dans reviser.html, compteur Révision Plus de la Direction (revision.html), écrans Super Admin abonnements familles et « Révision · commissions des écoles » (super-admin-vues-revision-commissions.js). */
+const VERSION='ardoise-v130';
 /* v111 : apparences qui tiennent au retour arrière (theme.js, toutes les pages) et toutes les apparences dans l'espace des centres (theme-variables.css) ; plus de « flash » du menu au chargement (mobile.js) ; mêmes onglets sur toutes les pages, icône « ? » du didacticiel dans la barre haute ; écran de vérification de l'essai sans défilement. */
 /* v110 : espace des centres de formation — rail commun (.barre-laterale), coque mobile, didacticiel et accueil chargés depuis centre-formation.js ; archives, clients entreprises, comptes du personnel, documents ; offres Tremplin / Envol / Horizon ; Super Admin : catalogue des services. */
 /* v96 : publication des résultats (publication-resultats.js, précaché) dans Bulletins ; vidéo de présentation et lien Instagram sur le site public. */
@@ -243,7 +248,7 @@ const COQUILLE=[
   'bulletin-annuel.html','cours-classe-titulaire.html','eleves.html','inscriptions.html',
   'orientation.html','classes.html','utilisateurs.html','annee-scolaire.html',
   'frais-scolaires.html','comptabilite.html','repechage.html','calendrier.html',
-  'journal.html','parametres.html','generateur-modeles.html',
+  'journal.html','parametres.html','generateur-modeles.html','revision.html','reviser.html',
   'apercu-bulletin-primaire.html','apercu-bulletin-secondaire.html',
   'apercu-bulletin-terminale.html','apercu-bulletin-semestre.html',
   'mon-profil.html','messages.html','site-public.html','discipline.html','cours.html',

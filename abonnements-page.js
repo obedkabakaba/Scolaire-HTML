@@ -185,6 +185,9 @@
      qui la déclenche. Sans ce verrou, les appels s'empilent et chacun ralentit
      les autres — sur une connexion facturée au mégaoctet, en plus. */
   var synchroEnCours = false;
+  /* Pendant la redirection vers SasPay, le bouton reste occupé : un second
+     clic ne doit pas relancer la création pendant que la page se quitte. */
+  var redirectionEnCours = false;
 
   /* Une clé stable par tentative : deux clics sur « Continuer » envoient la
      MÊME clé, et le serveur renvoie la demande déjà créée au lieu d'en ouvrir
@@ -210,6 +213,15 @@
     refusee: 'Paiement à corriger',
     annulee: 'Demande remplacée'
   };
+
+  /** Le libellé d'un statut, selon le mode de règlement de la demande. */
+  function libelleStatut(d) {
+    if (d && d.mode_paiement === 'en_ligne') {
+      if (d.statut === 'en_attente_paiement') return 'Paiement en ligne à finaliser';
+      if (d.statut === 'a_verifier') return 'Paiement en ligne en vérification';
+    }
+    return LIB_STATUT[d.statut] || d.statut;
+  }
 
   /* ----------------------------------------------------- Étape 0 : état */
 
@@ -331,6 +343,13 @@
 
   /** Les jalons affichés à l'école, selon le mode de règlement. */
   function jalons(d) {
+    if (d.mode_paiement === 'en_ligne') {
+      return [
+        { cle: 'en_attente_paiement', libelle: 'Paiement sur SasPay' },
+        { cle: 'a_verifier', libelle: 'Confirmation' },
+        { cle: 'validee', libelle: 'Activation' }
+      ];
+    }
     if (d.mode_paiement === 'agent') {
       return [
         { cle: 'agent_demande', libelle: 'Demande reçue' },
@@ -352,6 +371,7 @@
   function indiceJalon(d) {
     var liste = jalons(d);
     if (d.statut === 'validee') return liste.length - 1;
+    if (d.mode_paiement === 'en_ligne') return d.statut === 'a_verifier' ? 1 : 0;
     // « Vérification Ardoise » et « Référence envoyée » se déclenchent ensemble :
     // dès que la référence part, la vérification est en cours.
     if (d.statut === 'a_verifier') return 2;
@@ -371,6 +391,28 @@
     if (d.statut === 'validee') { montrer('suivi', false); return; }
 
     montrer('suivi', true);
+
+    if (d.statut === 'refusee' && d.mode_paiement === 'en_ligne') {
+      $('suivi').innerHTML =
+        '<div class="carte-titre-ligne"><div><span class="sur-titre">Renouvellement</span>'
+        + '<h2>Nous n’avons pas pu confirmer ce paiement en ligne.</h2></div></div>'
+        + '<div class="etat-demande erreur">'
+        + (d.refuse_motif ? '<div class="etat-motif"><strong>Motif :</strong> ' + esc(d.refuse_motif) + '</div>' : '')
+        + '<p style="margin:8px 0 0">Votre offre et votre durée sont conservées. '
+        + 'Choisissez un nouveau mode de règlement, ou écrivez au support.</p></div>'
+        + recapHTML(d)
+        + '<div class="etat-actions"><button type="button" class="bouton bouton-principal" id="btn-nouveau-reglement">'
+        + 'Choisir un nouveau règlement</button>'
+        + '<a class="bouton bouton-secondaire" href="support.html">Contacter le support</a></div>';
+      $('btn-nouveau-reglement').addEventListener('click', function () {
+        restaurerChoixDepuisDemande(d);
+        nouvelleCle();
+        ouvrirTunnel();
+        allerEtape('mode');
+        amener('etape-mode');
+      });
+      return;
+    }
 
     if (d.statut === 'refusee') {
       $('suivi').innerHTML =
@@ -414,10 +456,11 @@
     if (d.statut === 'agent_assigne' && d.agent_nom) {
       complement = '<div class="etat-reference">Agent : <strong>' + esc(d.agent_nom) + '</strong></div>';
     }
+    if (d.mode_paiement === 'en_ligne') complement = complementEnLigne(d);
 
     $('suivi').innerHTML =
       '<div class="carte-titre-ligne"><div><span class="sur-titre">Renouvellement en cours</span>'
-      + '<h2>' + esc(LIB_STATUT[d.statut] || d.statut) + '</h2></div>'
+      + '<h2>' + esc(libelleStatut(d)) + '</h2></div>'
       + '<span class="etat-compact">' + esc(libPeriode(d.periodicite)) + '</span></div>'
       + recapHTML(d)
       + '<ol class="jalons">' + etapes + '</ol>'
@@ -425,9 +468,27 @@
       + '<p class="aide" style="margin-top:12px">'
       + (d.mode_paiement === 'agent'
         ? 'L’équipe Ardoise vous contactera. ' + MOT.votre + ' sera averti' + (estCentre() ? '' : 'e') + ' à chaque étape.'
+        : d.mode_paiement === 'en_ligne'
+        ? 'Votre abonnement s’active automatiquement dès que SasPay confirme le paiement. '
+          + MOT.votre + ' sera averti' + (estCentre() ? '' : 'e') + '.'
         : 'Votre abonnement s’active automatiquement dès que l’opérateur confirme le dépôt. '
           + MOT.votre + ' sera averti' + (estCentre() ? '' : 'e') + '.')
       + '</p>';
+
+    var payerBtn = $('btn-payer-en-ligne');
+    if (payerBtn) payerBtn.addEventListener('click', function () { payerEnLigne(d, payerBtn); });
+    var verifierBtn = $('btn-verifier-en-ligne');
+    if (verifierBtn) verifierBtn.addEventListener('click', function () { verifierEnLigne(d, verifierBtn); });
+    var changerBtn = $('btn-changer-reglement');
+    if (changerBtn) {
+      changerBtn.addEventListener('click', function () {
+        restaurerChoixDepuisDemande(d);
+        nouvelleCle();
+        ouvrirTunnel();
+        allerEtape('mode');
+        amener('etape-mode');
+      });
+    }
 
     var corriger = $('btn-corriger-verif');
     if (corriger) {
@@ -441,6 +502,121 @@
         if (champ) { champ.value = d.reference_transaction || ''; champ.focus(); champ.select(); }
       });
     }
+  }
+
+  /* --------------------------------------------- Paiement en ligne (SasPay) */
+
+  /** Ce que le suivi montre d'un paiement en ligne, selon où il en est. */
+  function complementEnLigne(d) {
+    if (d.statut === 'a_verifier') {
+      return '<div class="etat-demande" style="margin-top:10px"><p style="margin:0">'
+        + 'Votre paiement a bien été reçu par SasPay, mais il demande une vérification par l’équipe Ardoise. '
+        + 'Vous n’avez rien à refaire : nous revenons vers vous rapidement.</p></div>';
+    }
+    if (d.statut !== 'en_attente_paiement') return '';
+    var echec = d.en_ligne_statut === 'FAILED' || d.en_ligne_statut === 'EXPIRED' || d.en_ligne_statut === 'CANCELLED';
+    return '<div class="etat-demande' + (echec ? ' erreur' : '') + '" style="margin-top:10px"><p style="margin:0">'
+      + (echec
+        ? 'Le paiement précédent n’a pas abouti ou la page a expiré. Aucun montant n’a été prélevé pour cette tentative : vous pouvez réessayer.'
+        : 'Finalisez le règlement sur la page sécurisée SasPay (Orange Money, Airtel Money, M-Pesa ou carte). '
+          + 'Si vous avez déjà payé, la confirmation arrive en général en moins d’une minute.')
+      + '</p><div class="etat-actions">'
+      + '<button type="button" class="bouton bouton-principal" id="btn-payer-en-ligne">'
+      + (echec ? 'Réessayer le paiement' : 'Payer en ligne') + '</button>'
+      + (echec ? '' : '<button type="button" class="bouton bouton-secondaire" id="btn-verifier-en-ligne">J’ai payé : vérifier</button>')
+      + '<button type="button" class="lien-retour" id="btn-changer-reglement">Changer de mode de règlement</button>'
+      + '</div></div>';
+  }
+
+  /** Ouvre (ou rouvre) la page de paiement SasPay de la demande. */
+  function payerEnLigne(d, btn) {
+    if (!d || envoiEnCours) return;
+    envoiEnCours = true;
+    setBusy(btn, true, 'Ouverture du paiement sécurisé…');
+    api('/abonnements/renouvellements/' + encodeURIComponent(d.id) + '/payer-en-ligne', { method: 'POST', body: {} })
+      .then(function (r) {
+        if (r.url) { allerVersSasPay(r.url); return; }
+        envoiEnCours = false;
+        setBusy(btn, false);
+        if (r.deja_payee) return charger(false).then(function () { celebrer(data.demande); });
+        return undefined;
+      })
+      .catch(function (e) {
+        envoiEnCours = false;
+        setBusy(btn, false);
+        flash(e.message, 'erreur');
+      });
+  }
+
+  /**
+   * La page de paiement est hébergée par SasPay : on quitte Ardoise. La clé de
+   * session de l'école ne part évidemment pas avec — seule l'adresse de la
+   * page, fournie par notre serveur, est suivie.
+   */
+  function allerVersSasPay(url) {
+    if (!/^https:\/\//.test(String(url || ''))) {
+      flash('Adresse de paiement invalide. Réessayez ou contactez le support.', 'erreur');
+      envoiEnCours = false;
+      return;
+    }
+    redirectionEnCours = true;
+    flash('Redirection vers la page de paiement sécurisée…', 'info');
+    window.location.assign(url);
+  }
+
+  /**
+   * Demande au serveur de relire le paiement auprès de SasPay.
+   * `silencieux` : appelé automatiquement au retour, sans message d'attente.
+   */
+  function verifierEnLigne(d, btn, silencieux) {
+    if (!d) return Promise.resolve(null);
+    if (btn) setBusy(btn, true, 'Vérification…');
+    return api('/abonnements/renouvellements/' + encodeURIComponent(d.id) + '/verifier-en-ligne', { method: 'POST', body: {} })
+      .then(function (r) {
+        if (btn) setBusy(btn, false);
+        if (r.statut === 'validee') {
+          return charger(false).then(function () { fermerTunnel(); celebrer(data.demande); return r; });
+        }
+        if (r.action === 'anomalie' || r.action === 'echec') {
+          return charger(false).then(function () { if (r.message) flash(r.message, 'erreur'); return r; });
+        }
+        if (!silencieux && r.message) flash(r.message, 'info');
+        return r;
+      })
+      .catch(function (e) {
+        if (btn) setBusy(btn, false);
+        if (!silencieux) flash(e.message, 'erreur');
+        return null;
+      });
+  }
+
+  /**
+   * Retour de la page SasPay (`?paiement=retour`). SasPay ne ramène ici
+   * qu'après un paiement RÉUSSI, mais la redirection ne prouve rien : on
+   * demande au serveur de vérifier, plusieurs fois s'il le faut, le temps que
+   * l'opérateur confirme. Le webhook peut aussi avoir activé entre-temps.
+   */
+  function suivreRetourSasPay() {
+    var params;
+    try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
+    if (params.get('paiement') !== 'retour') return;
+    try { window.history.replaceState(null, '', window.location.pathname); } catch (e) { /* ancien navigateur */ }
+
+    var essais = 0;
+    var MAX_ESSAIS = 8;
+    function essayer() {
+      var d = data && data.demande;
+      if (!d || d.mode_paiement !== 'en_ligne' || d.statut !== 'en_attente_paiement') return;
+      essais += 1;
+      verifierEnLigne(d, null, true).then(function (r) {
+        var encore = data && data.demande && data.demande.statut === 'en_attente_paiement';
+        if (encore && essais < MAX_ESSAIS) setTimeout(essayer, 9000);
+        else if (encore) flash('Paiement pas encore confirmé. Votre abonnement s’activera automatiquement dès la confirmation.', 'info');
+        return r;
+      });
+    }
+    flash('Retour du paiement : vérification en cours…', 'info');
+    essayer();
   }
 
   /**
@@ -624,6 +800,16 @@
       + (d.reseau ? ' via ' + esc(d.reseau) : '') + '.';
   }
 
+  function renduDisponibiliteEnLigne() {
+    var c = (data && data.en_ligne) || {};
+    montrer('mode-en-ligne', Boolean(c.disponible));
+    var z = $('en-ligne-disponibilite');
+    if (!z || !c.disponible) return;
+    z.innerHTML = c.test
+      ? '<span class="indispo-point"></span>Mode test SasPay : aucun argent réel ne sera prélevé.'
+      : '<span class="dispo-point"></span>Paiement sécurisé par SasPay.';
+  }
+
   /* ------------------------------------------------------ Étape 4 : dépôt */
 
   function renduEtapeDepot() {
@@ -675,7 +861,7 @@
     montrer('etape-depot', atteint >= 3);
 
     if (atteint >= 1) renduPeriodes();
-    if (atteint >= 2) renduDisponibiliteDepot();
+    if (atteint >= 2) { renduDisponibiliteDepot(); renduDisponibiliteEnLigne(); }
     if (atteint >= 3) renduEtapeDepot();
 
     renduFil();
@@ -714,7 +900,8 @@
   function creerDemande(mode, btn) {
     if (!etat.plan || envoiEnCours) return;
     envoiEnCours = true;
-    setBusy(btn, true, mode === 'agent' ? 'Envoi de la demande…' : 'Préparation du dépôt…');
+    setBusy(btn, true, mode === 'agent' ? 'Envoi de la demande…'
+      : mode === 'en_ligne' ? 'Ouverture du paiement sécurisé…' : 'Préparation du dépôt…');
 
     api('/abonnements/renouvellements', {
       method: 'POST',
@@ -727,6 +914,19 @@
     }).then(function (r) {
       data.demande = r.demande || data.demande;
       signatureActuelle = signature(data);
+      if (mode === 'en_ligne') {
+        var pel = r.paiement_en_ligne || {};
+        if (pel.url) { allerVersSasPay(pel.url); return; }
+        fermerTunnel();
+        if (pel.deja_payee) { charger(false).then(function () { celebrer(data.demande); }); return; }
+        renduSuivi();
+        renduEtat();
+        montrer('suivi', true);
+        amener('suivi');
+        // La demande est enregistrée ; seule la page SasPay n'a pas pu s'ouvrir.
+        flash(pel.erreur || 'La page de paiement n’a pas pu s’ouvrir. Réessayez depuis le suivi.', 'erreur');
+        return;
+      }
       if (mode === 'depot') {
         allerEtape('depot');
         renduSuivi();
@@ -741,7 +941,10 @@
       flash(r.message || 'Demande enregistrée.', 'succes');
     }).catch(function (e) {
       flash(e.message, 'erreur');
+      // 409 : un paiement en ligne précédent vient peut-être d'être confirmé.
+      if (e.status === 409) charger(false).catch(function () {});
     }).finally(function () {
+      if (redirectionEnCours) return;
       envoiEnCours = false;
       setBusy(btn, false);
     });
@@ -861,6 +1064,9 @@
   function reagirVerification(d) {
     var S = window.ArdoiseScenePaiement;
     if (!S || !d) return;
+    /* La scène raconte un DÉPÔT (référence, SMS de l'opérateur). Un paiement
+       en ligne n'a ni l'un ni l'autre : seule l'activation se fête. */
+    if (d.mode_paiement === 'en_ligne') { if (d.statut === 'validee') celebrer(d); return; }
     var v = d.verification || {};
     if (d.statut === 'a_verifier') {
       if (v.etat === 'montant_different') {
@@ -956,7 +1162,7 @@
     return [
       e.plan_nom, e.abonnement_statut, e.date_expiration,
       de.id, de.statut, de.updated_at, de.reference_transaction,
-      de.refuse_motif, de.rdv_at, de.agent_nom,
+      de.refuse_motif, de.rdv_at, de.agent_nom, de.en_ligne_statut,
       de.verification ? de.verification.etat + ':' + de.verification.corrections_restantes : ''
     ].join('|');
   }
@@ -1038,11 +1244,13 @@
          une seule fois, et seulement dans les 3 jours qui suivent. */
       if (d && d.statut === 'validee' && d.valide_at
           && Date.now() - new Date(d.valide_at).getTime() < 3 * 86400000) celebrer(d);
-      if (d && d.statut === 'en_attente_paiement') {
+      if (d && d.statut === 'en_attente_paiement' && d.mode_paiement !== 'en_ligne') {
         restaurerChoixDepuisDemande(d);
         ouvrirTunnel();
         allerEtape('depot');
       }
+      // Un paiement en ligne en cours se reprend depuis le suivi (bouton
+      // « Payer en ligne »), pas depuis l'étape dépôt.
       return r;
     }).catch(function (e) {
       finReveil();
@@ -1086,6 +1294,7 @@
       var ancienStatut = data && data.demande && data.demande.statut;
       data.ecole = r.ecole;
       data.depot = r.depot;
+      data.en_ligne = r.en_ligne;
       data.demande = r.demande;
       data.plans = r.plans || data.plans;
       signatureActuelle = nouvelle;
@@ -1116,6 +1325,7 @@
   /* ------------------------------------------------------------ Câblage */
 
   $('btn-depot').addEventListener('click', function () { creerDemande('depot', this); });
+  $('btn-en-ligne').addEventListener('click', function () { creerDemande('en_ligne', this); });
   $('btn-agent').addEventListener('click', ouvrirConfirmationAgent);
   $('agent-annuler').addEventListener('click', fermerConfirmationAgent);
   $('agent-confirmer').addEventListener('click', function () {
@@ -1177,11 +1387,11 @@
      Une seule reprise, et seulement si la première a échoué : ce n'est pas une
      boucle de rattrapage, c'est le temps de réveil du serveur. Si la seconde
      échoue aussi, l'écran d'erreur reste, avec son bouton et ses recours. */
-  charger(true).catch(function () {
+  charger(true).then(suivreRetourSasPay, function () {
     setTimeout(function () {
       var detail = $('erreur-chargement-detail');
       if (detail) detail.textContent = 'Nouvelle tentative en cours… ' + detail.textContent;
-      charger(true).catch(function () {});
+      charger(true).then(suivreRetourSasPay, function () {});
     }, 3000);
   });
   /* Une synchronisation qui s'accélère quand il le faut : toutes les 3 s

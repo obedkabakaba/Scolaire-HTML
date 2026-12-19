@@ -656,10 +656,15 @@
     section.innerHTML = '<div class="ard-verif"><div class="ard-verif-roue" aria-hidden="true"></div><h1>Activation de votre espace…</h1><p>Nous confirmons votre adresse e-mail.</p></div>';
     var carte = section.firstChild;
 
-    function echec(texte) {
+    // Un lien refusé propose les deux issues : refaire la demande (nouveau
+    // lien) ou se connecter si l'espace existe déjà.
+    function echec(texte, action) {
       carte.className = 'ard-verif erreur';
       carte.innerHTML = '<div class="ard-verif-icone" aria-hidden="true">!</div><h1>Validation impossible</h1>';
       var p = doc.createElement('p'); p.textContent = texte; carte.appendChild(p);
+      if (action) { var pa = doc.createElement('p'); pa.textContent = action; carte.appendChild(pa); }
+      var refaire = doc.createElement('a'); refaire.className = 'bouton ocre'; refaire.href = '/essai/'; refaire.textContent = "Refaire ma demande d'essai";
+      carte.appendChild(refaire);
       var a = doc.createElement('a'); a.className = 'bouton secondaire'; a.href = '/connexion.html'; a.textContent = 'Aller à la page de connexion';
       carte.appendChild(a);
     }
@@ -672,8 +677,9 @@
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (res) {
         var d = res.d || {};
-        if (!res.ok) { echec(d.message || "La validation n'a pas pu être terminée."); return; }
-        if (d.code !== 'demonstration_activee') {
+        if (!res.ok) { echec(d.message || "La validation n'a pas pu être terminée.", d.action); return; }
+        var dejaPret = d.code === 'espace_deja_pret';
+        if (d.code !== 'demonstration_activee' && !dejaPret) {
           carte.innerHTML = '<div class="ard-verif-icone" aria-hidden="true">✓</div><h1>Adresse confirmée</h1>';
           var p0 = doc.createElement('p'); p0.textContent = d.message || 'Adresse confirmée.'; carte.appendChild(p0);
           return;
@@ -681,7 +687,8 @@
         var email = (d.connexion || {}).email || '';
         var lien = '/connexion.html?nouveau=1&email=' + encodeURIComponent(email)
           + (d.code_ecole ? '&code=' + encodeURIComponent(d.code_ecole) : '');
-        carte.innerHTML = '<div class="ard-verif-icone" aria-hidden="true">🎉</div><h1>Votre espace est prêt</h1>';
+        carte.innerHTML = '<div class="ard-verif-icone" aria-hidden="true">🎉</div><h1>'
+          + (dejaPret ? 'Votre espace est déjà prêt' : 'Votre espace est prêt') + '</h1>';
         var p1 = doc.createElement('p');
         p1.textContent = d.message || 'Votre essai Ardoise est actif.';
         carte.appendChild(p1);

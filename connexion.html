@@ -342,7 +342,7 @@
 
         <div class="champ">
           <label for="code_ecole">Code de l'école <span class="facultatif">(facultatif)</span></label>
-          <input type="text" id="code_ecole" name="code_ecole" placeholder="ex. college-boboto" autocomplete="organization" />
+          <input type="text" id="code_ecole" name="code_ecole" placeholder="Laissez vide si vous ne l'avez pas" autocomplete="organization" />
         </div>
 
         <div class="champ">
@@ -628,6 +628,16 @@
     const email = document.getElementById('email').value.trim();
     const motDePasse = champMotDePasse.value;
     const seSouvenirCoche = document.getElementById('case-souvenir').checked;
+
+    // Le formulaire est en `novalidate` : sans ce contrôle, un mot de passe
+    // vide partait au serveur et revenait en « Email et mot de passe requis »,
+    // que beaucoup prenaient pour un mot de passe refusé.
+    if (!email) { afficherErreur('Saisissez votre adresse e-mail.'); document.getElementById('email').focus(); return; }
+    if (!motDePasse) {
+      afficherErreur("Saisissez votre mot de passe : c'est celui que vous avez choisi en remplissant la demande d'essai.");
+      champMotDePasse.focus();
+      return;
+    }
 
     boutonConnexion.disabled = true;
     boutonConnexion.textContent = 'Connexion en cours…';
